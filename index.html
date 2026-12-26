@@ -1,0 +1,1752 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1425">
+<title>عينك بدفترك | تحدّي الأحياء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0d1425;--surface:#151f35;--surface2:#1c2943;--line:#2c3b59;--white:#f7f9ff;--muted:#a7b3ca;--cyan:#55d9e8;--lime:#d9f36a;--purple:#a58aff;--green:#4ed5a0;--red:#ff7184;--amber:#ffbe55}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px 16px 40px;background:radial-gradient(ellipse at 50% -15%,#34446e 0,transparent 48%),linear-gradient(160deg,#0d1425,#090f1d 75%);color:var(--white);font-family:'Cairo',Tahoma,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.shell{width:min(760px,100%);margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 22px;gap:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,var(--lime),#a6d94a);display:grid;place-items:center;color:#142033;font-size:24px;font-weight:900;box-shadow:0 7px 25px #d9f36a22;flex-shrink:0}
+.logo-name{font-weight:900;font-size:clamp(21px,5vw,28px);letter-spacing:-.5px;line-height:1.2}
+.logo-name span{color:var(--lime)}
+.logo-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top-chip{border:1px solid var(--line);background:rgba(15,25,45,.6);border-radius:30px;padding:7px 13px;color:var(--muted);font-size:12px;white-space:nowrap}
+.sound-btn,.logout-btn{border:1px solid var(--line);background:#18243d;color:var(--white);border-radius:30px;padding:7px 12px;font-size:12px;transition:.15s}
+.sound-btn:hover{border-color:var(--cyan)}
+.logout-btn{border-color:#5a3344;background:#291926;color:#ffb4c0}
+.logout-btn:hover{border-color:var(--red);background:#3a1f31}
+.user-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card{background:linear-gradient(150deg,rgba(25,37,61,.98),rgba(17,26,44,.98));border:1px solid var(--line);border-radius:26px;padding:clamp(20px,5vw,34px);box-shadow:0 22px 65px #0005;animation:fadeSlide .25s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--cyan);font-size:12px;font-weight:700;background:#55d9e814;border:1px solid #55d9e82b;padding:6px 13px;border-radius:30px;margin-bottom:15px}
+.eyebrow.practice{color:var(--amber);background:#ffbe5514;border-color:#ffbe5533}
+.eyebrow.multi{color:var(--purple);background:#a58aff18;border-color:#a58aff40}
+.eyebrow.ai{color:var(--green);background:#4ed5a018;border-color:#4ed5a040}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.3;margin:0 0 10px;font-weight:900}
+.intro{color:var(--muted);line-height:1.85;font-size:14px;margin:0 0 22px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0d1628;border:1px solid #263552;border-radius:16px;padding:6px;margin-bottom:20px}
+.auth-tab{border:0;border-radius:12px;padding:11px 12px;background:transparent;color:var(--muted);font-weight:800;font-size:14px;transition:.15s}
+.auth-tab.active{background:var(--lime);color:#111a2b;box-shadow:0 4px 14px #d9f36a22}
+.auth-form{display:grid;gap:14px}
+.field label{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:7px}
+.field input{width:100%;border:1px solid #3b4c6d;background:#0e182b;color:var(--white);border-radius:14px;padding:13px 15px;outline:none;transition:.15s}
+.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #55d9e820}
+.username-wrap{position:relative}
+.username-wrap input{padding-left:38px;direction:ltr;text-align:left}
+.username-at{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--cyan);font-weight:900;font-size:15px;pointer-events:none}
+.username-status{font-size:12px;margin:6px 2px 0;min-height:18px;color:var(--muted)}
+.username-status.ok{color:var(--green)}
+.username-status.bad{color:var(--red)}
+.username-status.checking{color:var(--amber)}
+.password-wrap{position:relative}
+.password-wrap input{padding-left:48px}
+.toggle-pass{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:16px;padding:6px;border-radius:8px}
+.toggle-pass:hover{color:var(--white)}
+.auth-alert{display:none;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.7;margin-bottom:14px}
+.auth-alert.show{display:block;animation:fadeSlide .2s ease}
+.auth-alert.error{background:#472230;border:1px solid #8a3f55;color:#ffd8df}
+.auth-alert.success{background:#123b34;border:1px solid #2b7d64;color:#d6fff0}
+.user-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#0f192d;border:1px solid #2c3e60;border-radius:18px;padding:14px 16px;margin:16px 0}
+.user-meta{display:flex;align-items:center;gap:12px}
+.user-avatar{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,var(--cyan),#39a9c9);color:#0c1729;font-weight:900;font-size:18px;display:grid;place-items:center;flex-shrink:0}
+.user-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.user-display{font-weight:800;font-size:15px}
+.user-handle{font-size:12px;font-weight:800;color:var(--cyan);background:#55d9e815;border:1px solid #55d9e833;padding:2px 9px;border-radius:20px;direction:ltr}
+.user-email{font-size:12px;color:var(--muted);margin-top:2px}
+.user-edit-btn{border:1px solid #354769;background:#1a2843;color:var(--cyan);border-radius:11px;padding:7px 12px;font-size:12px;font-weight:700}
+.user-edit-btn:hover{border-color:var(--cyan)}
+.edit-profile-box{background:#0c1527;border:1px solid #2a3c60;border-radius:16px;padding:15px;margin-bottom:16px;display:grid;gap:12px}
+.edit-profile-actions{display:flex;gap:8px;justify-content:flex-end}
+.chapters-box{background:#0f192d;border:1px solid #2c3e60;border-radius:18px;padding:15px;margin:16px 0}
+.chapters-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;flex-wrap:wrap}
+.chapters-head strong{font-size:14px}
+.chapters-head span{font-size:12px;color:var(--cyan)}
+.chapters-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right;background:#17243d;border:1.5px solid #314366;border-radius:14px;padding:12px 14px;color:var(--white);transition:.15s}
+.ch-btn:hover{border-color:var(--cyan)}
+.ch-btn.active{border-color:var(--lime);background:#1a2b42;box-shadow:0 0 0 2px #d9f36a20}
+.ch-title{font-weight:800;font-size:14px;display:block}
+.ch-sub{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.ch-check{width:24px;height:24px;border-radius:8px;border:1.5px solid #455980;display:grid;place-items:center;font-size:13px;font-weight:900;flex-shrink:0;color:transparent}
+.ch-btn.active .ch-check{background:var(--lime);border-color:var(--lime);color:#111a2b}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:16px 0 18px}
+.info{background:#0f192d;border:1px solid #2a3a58;border-radius:16px;padding:14px}
+.info small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.info strong{font-size:15px}
+.ai-box{margin-top:16px;background:linear-gradient(145deg,#0f232b,#14213b);border:1px solid #2e606b;border-radius:20px;padding:18px}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ai-head h2{margin:0;font-size:17px;color:var(--white)}
+.ai-tag{font-size:11px;font-weight:800;color:var(--green);background:#4ed5a01a;border:1px solid #4ed5a044;padding:4px 10px;border-radius:20px}
+.ai-desc{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.7}
+.ai-btn{width:100%;border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(135deg,#2bb895,#2394b5);color:#081621;font-weight:900;font-size:14px;transition:.15s;margin-bottom:12px}
+.ai-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.ai-btn:disabled{opacity:.55;cursor:not-allowed}
+.ai-chat-row{display:flex;gap:8px}
+.ai-chat-row input{flex:1;min-width:0;border:1px solid #35586b;background:#0c1728;color:var(--white);border-radius:13px;padding:11px 13px;outline:none;font-size:13px}
+.ai-chat-row input:focus{border-color:var(--cyan)}
+.ai-chat-log{display:grid;gap:8px;margin-top:12px;max-height:240px;overflow-y:auto}
+.ai-msg{padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.75;white-space:pre-line}
+.ai-msg.user{background:#1b2c4a;border:1px solid #334970;color:var(--white)}
+.ai-msg.bot{background:#0b1d26;border:1px solid #2b646f;color:#e5fbf7}
+.ai-msg.err{background:#3d1f2d;border:1px solid #7d3a51;color:#ffd3db}
+.ai-inline-btn{margin-top:10px;border:1px solid #2e7b79;background:#10303a;color:var(--cyan);border-radius:11px;padding:8px 13px;font-size:12px;font-weight:800;transition:.15s}
+.ai-inline-btn:hover:not(:disabled){border-color:var(--green);background:#153e49}
+.ai-inline-btn:disabled{opacity:.55;cursor:not-allowed}
+.ai-reply-box{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;background:#0a1c26;border:1px solid #2b6b73;font-size:13px;line-height:1.8;color:#e2fbf6;white-space:pre-line;text-align:right}
+.ai-reply-box.show{display:block;animation:fadeSlide .2s ease}
+.multi-box{margin-top:16px;background:linear-gradient(145deg,#131e36,#16203c);border:1px solid #36456e;border-radius:20px;padding:18px}
+.multi-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.multi-head h2{margin:0;font-size:17px;color:var(--white)}
+.multi-tag{font-size:11px;font-weight:800;color:var(--purple);background:#a58aff1c;border:1px solid #a58aff40;padding:4px 10px;border-radius:20px}
+.multi-desc{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.7}
+.multi-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;align-items:stretch}
+.join-row{display:flex;gap:8px}
+.join-row input{flex:1;min-width:0;border:1px solid #3b4c6d;background:#0d1629;color:var(--lime);border-radius:13px;padding:11px 12px;outline:none;text-align:center;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.join-row input::placeholder{letter-spacing:0;text-transform:none;color:#7e8ca8;font-weight:600}
+.join-row input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a58aff22}
+.purple-btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(135deg,var(--purple),#7d63e6);color:#fff;font-weight:800;font-size:14px;transition:.15s}
+.purple-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.purple-btn:disabled{opacity:.5;cursor:not-allowed}
+.room-code-card{background:#0c1527;border:1px dashed #4a5e8c;border-radius:18px;padding:18px;text-align:center;margin:16px 0}
+.room-code-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.room-code-value{font-size:clamp(30px,8vw,44px);font-weight:900;letter-spacing:6px;color:var(--lime);font-variant-numeric:tabular-nums;margin-bottom:12px;direction:ltr;display:inline-block}
+.room-code-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.room-settings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#0f192d;border:1px solid #293a59;border-radius:16px;padding:14px;margin-bottom:16px}
+.room-settings label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.room-settings select{width:100%;border:1px solid #394b6e;background:#16233d;color:var(--white);border-radius:11px;padding:9px 10px;outline:none;font-size:13px}
+.guest-settings{background:#0f192d;border:1px solid #293a59;border-radius:14px;padding:12px 15px;font-size:13px;color:var(--muted);margin-bottom:16px;text-align:center}
+.lobby-players-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px}
+.lobby-players-head h2{margin:0;font-size:16px}
+.lobby-list{display:grid;gap:8px;margin-bottom:18px}
+.lobby-player{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e182b;border:1px solid #2a3a58;border-radius:13px;padding:10px 14px}
+.lobby-player.me{border-color:var(--cyan);background:#12223a}
+.lobby-player-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lobby-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.lobby-handle{font-size:12px;color:var(--cyan);direction:ltr}
+.lobby-badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;background:#233252;color:var(--muted)}
+.lobby-badge.host{background:#d9f36a20;color:var(--lime);border:1px solid #d9f36a40}
+.room-live-board{background:#0d1629;border:1px solid #2f4066;border-radius:16px;padding:11px 13px;margin-bottom:16px}
+.room-live-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--purple);font-weight:800;margin-bottom:8px}
+.room-live-list{display:grid;gap:6px}
+.room-live-row{display:grid;grid-template-columns:26px 1fr auto auto;align-items:center;gap:8px;background:#142038;border-radius:10px;padding:6px 10px;font-size:12px}
+.room-live-row.me{border:1px solid var(--cyan);background:#162944}
+.room-live-rank{font-weight:900;color:var(--lime);text-align:center}
+.room-live-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-live-prog{color:var(--muted);font-size:11px}
+.room-live-pts{color:var(--lime);font-weight:900}
+.primary{width:100%;border:0;border-radius:15px;padding:15px;background:var(--lime);color:#111a2b;font-weight:900;font-size:16px;box-shadow:0 8px 22px #d9f36a1c;transition:.15s}
+.primary:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+.primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.secondary{border:1px solid #3b4c6d;background:#253450;color:var(--white);border-radius:13px;padding:11px 16px;font-weight:700;transition:.15s}
+.secondary:hover:not(:disabled){border-color:var(--cyan);background:#2b3d5e}
+.hidden{display:none!important}
+.game-head{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.metric{background:#0e182b;border:1px solid #293956;border-radius:14px;padding:10px 8px;text-align:center}
+.metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.metric strong{font-size:18px;font-variant-numeric:tabular-nums}
+.metric.streak strong{color:var(--amber)}
+.progress-track{height:7px;border-radius:30px;background:#0b1425;overflow:hidden;margin:0 0 18px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .35s ease}
+.question-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.chapter{font-size:12px;color:var(--cyan);font-weight:700;background:#55d9e812;padding:4px 10px;border-radius:20px;border:1px solid #55d9e828}
+.clock{display:flex;align-items:center;gap:7px;color:var(--lime);font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.clock svg{width:19px;height:19px}
+.clock.urgent{color:var(--red);animation:pulse .7s infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+.question-stage{position:relative}
+.question-stage.is-paused .question-body{filter:blur(10px);pointer-events:none;user-select:none;opacity:.35}
+.pause-overlay{display:none;position:absolute;inset:0;z-index:5;background:rgba(13,20,37,.78);border:1px dashed var(--line);border-radius:18px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
+.question-stage.is-paused .pause-overlay{display:flex}
+.pause-overlay p{margin:0;color:var(--muted);font-size:14px}
+.question{font-size:clamp(19px,4.5vw,25px);font-weight:800;line-height:1.7;margin:0 0 20px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.answer{display:flex;align-items:center;gap:11px;text-align:right;min-height:66px;padding:12px 14px;border-radius:15px;border:1px solid #344563;background:#202e49;color:var(--white);font-size:14px;line-height:1.6;transition:.15s}
+.answer:hover:not(:disabled){border-color:var(--cyan);background:#263956;transform:translateY(-1px)}
+.answer .letter{flex:0 0 31px;width:31px;height:31px;border-radius:10px;background:#344563;color:var(--cyan);display:grid;place-items:center;font-weight:900}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:#123e39;border-color:var(--green)}
+.answer.correct .letter{background:#1b6858;color:#fff}
+.answer.wrong{background:#4b2938;border-color:var(--red)}
+.answer.wrong .letter{background:#78384b;color:#fff}
+.feedback{display:none;margin-top:16px;padding:14px 16px;border-radius:15px;background:#0d182b;line-height:1.8;font-size:14px}
+.feedback.show{display:block;animation:fadeSlide .2s ease}
+.feedback.good{border:1px solid #287c64}
+.feedback.bad{border:1px solid #854153}
+.feedback b{display:block;margin-bottom:3px;font-size:15px}
+.feedback .explain{color:var(--muted);font-size:13px;margin-top:4px}
+.game-actions{display:flex;gap:10px;margin-top:18px}
+.game-actions button{flex:1}
+.result{text-align:center}
+.result-icon{font-size:48px;margin:4px 0 10px}
+.score{font-size:clamp(42px,11vw,60px);font-weight:900;color:var(--lime);margin:10px 0 2px;font-variant-numeric:tabular-nums;line-height:1.1}
+.result-copy{color:var(--muted);line-height:1.8;margin:8px 0 20px;font-size:14px}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
+.result-stats div{background:#0f192d;border:1px solid #2b3b59;border-radius:14px;padding:12px 8px}
+.result-stats strong{display:block;font-size:19px;margin-bottom:3px}
+.result-stats span{font-size:11px;color:var(--muted)}
+.result-actions{display:grid;gap:10px;margin-bottom:10px}
+.result-actions-row{display:flex;gap:10px}
+.result-actions-row button{flex:1}
+.review-box{margin-top:22px;text-align:right;border-top:1px solid var(--line);padding-top:20px}
+.review-box h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+.review-list{display:grid;gap:10px;max-height:380px;overflow-y:auto;padding-left:4px}
+.review-item{background:#0e182b;border:1px solid #2b3b59;border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.7}
+.review-q{font-weight:800;margin-bottom:6px;color:var(--white)}
+.review-yours{color:var(--red);font-size:12px}
+.review-right{color:var(--green);font-size:12px;font-weight:700}
+.review-exp{color:var(--muted);font-size:12px;margin-top:5px;border-top:1px dashed #24334f;padding-top:5px}
+.leaderboard{margin-top:22px;border-top:1px solid var(--line);padding-top:20px;text-align:right}
+.leader-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.leader-head h2{font-size:18px;margin:0}
+.leader-status,.save-status{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px}
+.leader-list{display:grid;gap:8px;max-height:320px;overflow-y:auto}
+.leader-row{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;background:#0e182b;border:1px solid #293956;border-radius:12px;padding:10px 12px}
+.leader-row.me{border-color:var(--lime);background:#16243b}
+.leader-rank{background:#263650;border-radius:9px;padding:6px 4px;text-align:center;color:var(--lime);font-weight:900;font-size:13px}
+.leader-name{font-weight:800;font-size:13px}
+.leader-detail{font-size:11px;color:var(--muted);margin-top:2px}
+.leader-score{color:var(--lime);font-weight:900;font-size:14px}
+.leader-empty{text-align:center;color:var(--muted);padding:16px;background:#0e182b;border-radius:12px;font-size:13px}
+.save-status.success{color:var(--green)}
+.save-status.warn{color:var(--amber)}
+.note{font-size:11px;color:#8794ad;line-height:1.75;margin:16px 2px 0}
+@media(max-width:600px){
+  body{padding:14px 12px 26px}.topbar{margin-bottom:16px}
+  .game-head{grid-template-columns:repeat(2,1fr)}
+  .answers,.multi-grid,.room-settings,.chapters-grid{grid-template-columns:1fr}
+  .answer{min-height:58px}
+  .game-actions,.result-actions-row,.edit-profile-actions,.join-row,.ai-chat-row{flex-direction:column}
+  .card{border-radius:22px}.result-stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">◉</div>
+      <div>
+        <div class="logo-name">عينك <span>بدفترك</span></div>
+        <div class="logo-sub">تحدّي الأحياء • السادس العلمي</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="top-chip" id="topChapterChip">📚 الفصل الأول · الخلية</div>
+      <button class="sound-btn" id="soundToggle" type="button" aria-label="تبديل الصوت">🔊 الصوت</button>
+      <div class="user-nav hidden" id="userNav">
+        <button class="logout-btn" id="logoutBtn" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="card" id="auth">
+    <div class="eyebrow">🔐 بوابة الدخول</div>
+    <h1>أهلاً بك في تحدّي الأحياء</h1>
+    <p class="intro">أنشئ حساباً خاصاً بك واختر يوزرنيم فريد لا يمكن لأحد غيرك استخدامه، أو سجّل الدخول لحسابك.</p>
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" id="tabLogin" type="button" role="tab" aria-selected="true">تسجيل الدخول</button>
+      <button class="auth-tab" id="tabRegister" type="button" role="tab" aria-selected="false">إنشاء حساب جديد</button>
+    </div>
+    <div class="auth-alert" id="authAlert" role="alert"></div>
+    <form class="auth-form" id="loginForm" novalidate>
+      <div class="field">
+        <label for="loginIdentifier">البريد الإلكتروني أو اليوزرنيم</label>
+        <input id="loginIdentifier" type="text" placeholder="example@gmail.com أو ali_99" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">كلمة المرور</label>
+        <div class="password-wrap">
+          <input id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
+          <button class="toggle-pass" type="button" data-target="loginPassword" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+        </div>
+      </div>
+      <button class="primary" id="loginSubmit" type="submit">دخول إلى التحدّي ←</button>
+    </form>
+    <form class="auth-form hidden" id="registerForm" novalidate>
+      <div class="field">
+        <label for="regName">الاسم الظاهر</label>
+        <input id="regName" type="text" maxlength="20" placeholder="اكتب اسمك (مثال: أحمد علي)" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="regUsername">اسم المستخدم الفريد (Username)</label>
+        <div class="username-wrap">
+          <span class="username-at">@</span>
+          <input id="regUsername" type="text" maxlength="19" placeholder="ahmed_bio" autocomplete="username" required>
+        </div>
+        <div class="username-status" id="regUsernameStatus">3–19 حرفاً إنكليزياً صغيراً أو رقماً أو (_) ولا يتكرر لأي مستخدم آخر.</div>
+      </div>
+      <div class="field">
+        <label for="regEmail">البريد الإلكتروني</label>
+        <input id="regEmail" type="email" placeholder="example@gmail.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="regPassword">كلمة المرور</label>
+        <div class="password-wrap">
+          <input id="regPassword" type="password" minlength="6" placeholder="6 أحرف أو أرقام على الأقل" autocomplete="new-password" required>
+          <button class="toggle-pass" type="button" data-target="regPassword" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="regPasswordConfirm">تأكيد كلمة المرور</label>
+        <div class="password-wrap">
+          <input id="regPasswordConfirm" type="password" minlength="6" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password" required>
+          <button class="toggle-pass" type="button" data-target="regPasswordConfirm" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+        </div>
+      </div>
+      <button class="primary" id="registerSubmit" type="submit">إنشاء الحساب والدخول ←</button>
+    </form>
+  </section>
+
+  <section class="card hidden" id="setupUsername">
+    <div class="eyebrow">🆔 خطوة أخيرة</div>
+    <h1>اختر اليوزرنيم الخاص بك</h1>
+    <p class="intro">حسابك الحالي لا يحتوي على يوزرنيم فريد بعد. اختر يوزرنيم خاصاً بك لا يمكن لأي مستخدم آخر استخدامه حتى تبدأ التحدّي.</p>
+    <div class="auth-alert" id="setupAlert" role="alert"></div>
+    <form class="auth-form" id="setupUsernameForm" novalidate>
+      <div class="field">
+        <label for="setupUsernameInput">اسم المستخدم الفريد (Username)</label>
+        <div class="username-wrap">
+          <span class="username-at">@</span>
+          <input id="setupUsernameInput" type="text" maxlength="19" placeholder="ahmed_bio" required>
+        </div>
+        <div class="username-status" id="setupUsernameStatus">3–19 حرفاً إنكليزياً صغيراً أو رقماً أو (_) فقط.</div>
+      </div>
+      <button class="primary" id="setupSubmit" type="submit">حفظ اليوزرنيم والمتابعة ←</button>
+    </form>
+  </section>
+
+  <section class="card hidden" id="home">
+    <div class="eyebrow">✦ اختبر معلوماتك</div>
+    <h1>مستعد للتحدّي؟</h1>
+    <p class="intro">اختار فصلاً واحداً أو العب بأكثر من فصل بأسئلة عشوائية غير متكررة! وتقدر تتحدّى أصدقاءك بغرفة خاصة.</p>
+
+    <div class="user-banner">
+      <div class="user-meta">
+        <div class="user-avatar" id="userAvatar">م</div>
+        <div>
+          <div class="user-title-row">
+            <span class="user-display" id="userDisplayName">المستخدم</span>
+            <span class="user-handle" id="userHandleBadge">@user</span>
+          </div>
+          <div class="user-email" id="userEmailText"></div>
+        </div>
+      </div>
+      <button class="user-edit-btn" id="toggleEditProfile" type="button">✏️ تعديل الحساب</button>
+    </div>
+
+    <div class="edit-profile-box hidden" id="editProfileBox">
+      <div class="auth-alert" id="editProfileAlert" role="alert" style="margin-bottom:0"></div>
+      <div class="field">
+        <label for="newDisplayName">الاسم الظاهر</label>
+        <input id="newDisplayName" type="text" maxlength="20" placeholder="الاسم الجديد (2–20 حرفاً)">
+      </div>
+      <div class="field">
+        <label for="newUsernameInput">اليوزرنيم الفريد</label>
+        <div class="username-wrap">
+          <span class="username-at">@</span>
+          <input id="newUsernameInput" type="text" maxlength="19" placeholder="ahmed_bio">
+        </div>
+        <div class="username-status" id="editUsernameStatus"></div>
+      </div>
+      <div class="edit-profile-actions">
+        <button class="secondary" id="cancelProfileBtn" type="button">إلغاء</button>
+        <button class="secondary" id="saveProfileBtn" type="button" style="border-color:var(--lime);color:var(--lime)">حفظ التعديلات</button>
+      </div>
+    </div>
+
+    <div class="chapters-box">
+      <div class="chapters-head">
+        <strong>📚 اختر الفصول للّعب</strong>
+        <span id="chaptersHint">يمكنك اختيار فصل واحد أو أكثر</span>
+      </div>
+      <div class="chapters-grid">
+        <button class="ch-btn active" id="chBtn1" type="button">
+          <div><span class="ch-title">الفصل الأول · الخلية</span><span class="ch-sub">76 سؤالاً (العضيات والانقسام)</span></div>
+          <span class="ch-check">✓</span>
+        </button>
+        <button class="ch-btn" id="chBtn2" type="button">
+          <div><span class="ch-title">الفصل الثاني · الأنسجة</span><span class="ch-sub">89 سؤالاً (النباتية والحيوانية)</span></div>
+          <span class="ch-check">✓</span>
+        </button>
+<button class="ch-btn" id="chBtn3" type="button">
+          <div><span class="ch-title">الفصل الثالث · التكاثر</span><span class="ch-sub">71 سؤالاً</span></div>
+          <span class="ch-check">✓</span>
+        </button>
+<button class="ch-btn" id="chBtn4" type="button">
+          <div><span class="ch-title">الفصل الرابع · التكوين الجنيني</span><span class="ch-sub">44 سؤالاً</span></div>
+          <span class="ch-check">✓</span>
+        </button>
+        <button class="ch-btn" id="chBtn5" type="button">
+          <div><span class="ch-title">الفصل الخامس · الوراثة</span><span class="ch-sub">بنك أسئلة شامل</span></div>
+          <span class="ch-check">✓</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info"><small>⏱️ وقت السؤال</small><strong id="homeTimeInfo">60 ثانية</strong></div>
+      <div class="info"><small>🎯 عدد الأسئلة</small><strong id="homeCountInfo">30 سؤالاً</strong></div>
+      <div class="info"><small>🏅 مجموع النقاط</small><strong id="homePointsInfo">300 نقطة</strong></div>
+      <div class="info"><small>📖 المادة</small><strong>أحياء السادس العلمي</strong></div>
+    </div>
+
+    <button class="primary" id="start" type="button">ابدأ التحدّي الفردي ←</button>
+
+    
+
+    <div class="multi-box">
+      <div class="multi-head">
+        <h2>⚔️ تحدّي الأصدقاء (غرفة خاصة)</h2>
+        <span class="multi-tag">مباشر أونلاين</span>
+      </div>
+      <p class="multi-desc">أنشئ غرفة خاصة وشارك الكود وية أصدقائك لتلعبون بنفس الأسئلة والوقت وتشوفون النتائج مباشرة!</p>
+      <div class="auth-alert" id="roomAlert" role="alert"></div>
+      <div class="multi-grid">
+        <button class="purple-btn" id="createRoomBtn" type="button">🏠 إنشاء غرفة خاصة</button>
+        <div class="join-row">
+          <input id="joinRoomCode" type="text" maxlength="6" placeholder="كود الغرفة (6 رموز)">
+          <button class="secondary" id="joinRoomBtn" type="button">انضمام ←</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="leaderboard">
+      <div class="leader-head">
+        <h2>🏆 لوحة المتصدرين</h2>
+        <button class="secondary" id="refreshBoard" type="button">تحديث</button>
+      </div>
+      <div class="leader-status" id="leaderStatus">جارٍ تحميل النتائج...</div>
+      <div class="leader-list" id="leaderList"></div>
+    </div>
+
+    <p class="note">بنك أسئلة شامل للفصول الخمسة، وتُختار 30 سؤالاً عشوائياً في كل جولة من الفصل المحدد.</p>
+  </section>
+
+  <section class="card hidden" id="lobby">
+    <div class="eyebrow multi">⚔️ غرفة تحدّي خاصة</div>
+    <h1 id="lobbyTitle">غرفة الانتظار</h1>
+    <p class="intro" id="lobbySubtitle">شارك الكود مع أصدقائك حتى ينضمون للغرفة، وبعدها ابدأ المباراة.</p>
+    <div class="room-code-card">
+      <div class="room-code-label">كود الانضمام للغرفة</div>
+      <div class="room-code-value" id="lobbyCode">------</div>
+      <div class="room-code-actions">
+        <button class="secondary" id="copyRoomCodeBtn" type="button">📋 نسخ الكود</button>
+        <button class="secondary" id="copyInviteBtn" type="button">🔗 نسخ رابط الدعوة</button>
+      </div>
+    </div>
+    <div class="room-settings hidden" id="roomSettingsHost">
+      <div>
+        <label for="roomChaptersSelect">الفصول</label>
+        <select id="roomChaptersSelect">
+          <option value="1">الفصل الأول · الخلية</option>
+          <option value="2">الفصل الثاني · الأنسجة</option>
+          <option value="3">الفصل الثالث · التكاثر</option>
+<option value="4">الفصل الرابع · التكوين الجنيني</option>
+          <option value="5">الفصل الخامس · الوراثة</option>
+<option value="1,2">الأول والثاني</option>
+<option value="1,2,3,4,5">كل الفصول</option>
+        </select>
+      </div>
+      <div>
+        <label for="roomQCount">عدد الأسئلة</label>
+        <select id="roomQCount">
+          <option value="10">10 أسئلة</option>
+          <option value="15">15 سؤالاً</option>
+          <option value="30">30 سؤالاً</option>
+          <option value="40" id="room40Opt" disabled hidden>40</option>
+        </select>
+      </div>
+      <div>
+        <label for="roomQTime">الوقت لكل سؤال</label>
+        <select id="roomQTime">
+          <option value="30">30 ثانية</option>
+          <option value="45">45 ثانية</option>
+          <option value="60" selected>60 ثانية</option>
+        </select>
+      </div>
+    </div>
+    <div class="guest-settings hidden" id="roomSettingsGuest">
+      إعدادات المباراة: <strong id="guestSettingsText">الفصل الأول · 10 أسئلة · 60 ثانية</strong>
+    </div>
+    <div class="lobby-players-head">
+      <h2>👥 اللاعبون في الغرفة</h2>
+      <span class="top-chip" id="lobbyCount">1 لاعب</span>
+    </div>
+    <div class="lobby-list" id="lobbyPlayers"></div>
+    <div class="game-actions">
+      <button class="secondary" id="leaveRoomBtn" type="button">🚪 مغادرة الغرفة</button>
+      <button class="primary" id="startRoomMatchBtn" type="button">🚀 ابدأ المباراة للجميع</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="game">
+    <div class="eyebrow practice hidden" id="practiceBadge">🔁 وضع مراجعة الأخطاء (تدريب سريع)</div>
+    <div class="eyebrow multi hidden" id="multiBadge">⚔️ مباراة غرفة خاصة</div>
+
+    <div class="room-live-board hidden" id="roomLiveBoard">
+      <div class="room-live-title">
+        <span>📡 ترتيب الغرفة المباشر</span>
+        <span id="roomLiveCodeBadge"></span>
+      </div>
+      <div class="room-live-list" id="roomLiveList"></div>
+    </div>
+
+    <div class="game-head">
+      <div class="metric"><span>⭐ النقاط</span><strong id="points">0</strong></div>
+      <div class="metric"><span>✓ الصحيحة</span><strong id="right">0</strong></div>
+      <div class="metric streak"><span>🔥 السلسلة</span><strong id="streak">0</strong></div>
+      <div class="metric"><span>السؤال</span><strong id="progressText">1 / 30</strong></div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+    <div class="question-top">
+      <span class="chapter" id="questionChapter">الفصل الأول — الخلية</span>
+      <span class="clock" id="clock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="13" r="9"/><path d="M12 8v5l3 2M9 2h6"/>
+        </svg>
+        <span id="timer">01:00</span>
+      </span>
+    </div>
+
+    <div class="question-stage" id="questionStage">
+      <div class="pause-overlay">
+        <strong style="font-size:20px">⏸️ التحدّي متوقف مؤقتاً</strong>
+        <p>تم إخفاء السؤال للحفاظ على عدالة التوقيت</p>
+        <button class="primary" id="resumeOverlayBtn" type="button" style="max-width:220px">استئناف التحدّي</button>
+      </div>
+      <div class="question-body">
+        <h2 class="question" id="question"></h2>
+        <div class="answers" id="answers"></div>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="game-actions">
+      <button class="secondary" id="pause" type="button">إيقاف مؤقت</button>
+      <button class="primary" id="next" type="button" disabled>السؤال التالي</button>
+    </div>
+  </section>
+
+  <section class="card result hidden" id="result">
+    <div class="result-icon" id="resultIcon">🏆</div>
+    <div class="eyebrow" id="resultEyebrow">انتهى التحدّي</div>
+    <h1 id="resultTitle">عاشت ايدك</h1>
+    <div class="score" id="finalScore">0 / 300</div>
+    <p class="result-copy" id="resultText"></p>
+    <p class="save-status" id="saveStatus" aria-live="polite"></p>
+
+    <div class="result-stats">
+      <div><strong id="finalCorrect">0</strong><span>إجابة صحيحة</span></div>
+      <div><strong id="finalWrong">0</strong><span>إجابة خاطئة</span></div>
+      <div><strong id="finalPercent">0%</strong><span>نسبة النجاح</span></div>
+      <div><strong id="finalStreak">0</strong><span>أطول سلسلة 🔥</span></div>
+    </div>
+
+    <div class="leaderboard hidden" id="roomResultBox">
+      <div class="leader-head"><h2>⚔️ ترتيب لاعبي الغرفة</h2></div>
+      <div class="leader-status" id="roomResultStatus">جارٍ مزامنة نتائج اللاعبين...</div>
+      <div class="leader-list" id="roomResultList"></div>
+    </div>
+
+    <div class="result-actions" style="margin-top:18px">
+      <button class="purple-btn hidden" id="rematchRoomBtn" type="button">🔁 مباراة جديدة في نفس الغرفة</button>
+      <button class="primary hidden" id="retryWrong" type="button">🔁 راجع أخطاءك باختبار سريع</button>
+      <div class="result-actions-row">
+        <button class="secondary" id="playAgain" type="button">🔄 العب التحدّي من جديد</button>
+        <button class="secondary" id="again" type="button">🏠 العودة للرئيسية</button>
+      </div>
+    </div>
+
+    <div class="review-box hidden" id="reviewBox">
+      <h2><span>📝 مراجعة الأخطاء</span><span id="reviewCount" style="font-size:13px;color:var(--muted)"></span></h2>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+
+    <div class="leaderboard" id="globalLeaderboardSection">
+      <div class="leader-head"><h2>🏆 لوحة المتصدرين</h2></div>
+      <div class="leader-status" id="resultLeaderStatus"></div>
+      <div class="leader-list" id="resultLeaderList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const bankCh1 = [
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة الجدار الخلوي؟",a:["تصنيع البروتين","إنتاج ATP","الحماية وإعطاء الدعامة","تكوين الرايبوسومات"],c:2,e:"الجدار الخلوي جدار خارجي يحيط بمكونات الخلية النباتية ويوفر الحماية والدعامة."},
+  {ch:"الفصل الأول · الخلية",q:"أي تركيب يحيط بالخلية ويغطي مكوناتها؟",a:["الجدار الخلوي","الغشاء البلازمي","الشبكة الكروموسومية","النوية"],c:1,e:"الغشاء البلازمي يحيط بالسيتوبلازم، أما الجدار الخلوي فيوجد خارج الغشاء في الخلايا النباتية."},
+  {ch:"الفصل الأول · الخلية",q:"ما الوظيفة الرئيسة للشبكة البلازمية الداخلية الخشنة؟",a:["تصنيع البروتين","إنتاج ATP","هضم المواد","تكوين الصبغات"],c:0,e:"ترتبط الشبكة البلازمية الداخلية الخشنة بالرايبوسومات وتعمل على صنع البروتين."},
+  {ch:"الفصل الأول · الخلية",q:"أين توجد الشبكة البلازمية الداخلية الملساء؟",a:["في السيتوبلازم","داخل النوية","داخل الجدار الخلوي","في غشاء الثايلاكويد فقط"],c:0,e:"توجد في السيتوبلازم، وتؤدي وظائف منها تصنيع الدهون وإزالة التأثير السمي لبعض السموم والأدوية."},
+  {ch:"الفصل الأول · الخلية",q:"ما الدور الفعال للرايبوسومات؟",a:["بناء البروتينات","تخزين الماء","إنتاج الدهون","تكوين الجدار الخلوي"],c:0,e:"للرايبوسومات دور فعال في بناء البروتينات."},
+  {ch:"الفصل الأول · الخلية",q:"أي مما يأتي من وظائف جهاز كولجي في الخلايا الحيوانية؟",a:["بناء وإفراز السكريات المعقدة","تكوين DNA","إنتاج الطاقة الضوئية","تكوين خيوط المغزل"],c:0,e:"يتضمن عمل جهاز كولجي بناء وإفراز السكريات المعقدة، وإفراز البروتينات والمواد الأخرى."},
+  {ch:"الفصل الأول · الخلية",q:"ما الاسم الآخر لجهاز كولجي في الخلايا النباتية؟",a:["الدكتيوسوم","النيوكليويد","الكروماتيد","الثايلاكويد"],c:0,e:"يسمى جهاز كولجي في الخلايا النباتية الدكتيوسوم."},
+  {ch:"الفصل الأول · الخلية",q:"أي عضية تنتج معظم جزيئات ATP ذات الطاقة العالية؟",a:["المايتوكوندريا","الليسوسوم","الفجوة الغذائية","النوية"],c:0,e:"المايتوكوندريا موقع التنفس الخلوي وإنتاج معظم جزيئات ATP."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة الأعراف في المايتوكوندريا؟",a:["زيادة المساحة السطحية للطبقة الداخلية","تقليل مساحة الغشاء","تكوين النوية","تخزين النشاء"],c:0,e:"الأعراف طيات من الغشاء الداخلي للمايتوكوندريا تزيد المساحة السطحية."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة البلاستيدات الخضراء؟",a:["المساهمة في عملية البناء الضوئي","تكوين الرايبوسومات","هضم المواد","تكوين الجسم المركزي"],c:0,e:"تسهم البلاستيدات الخضراء في عملية البناء الضوئي."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة البلاستيدات الملونة؟",a:["إعطاء ألوان الأزهار والثمار","إنتاج ATP","هضم المواد","تكوين المغزل"],c:0,e:"البلاستيدات الملونة تحتوي صبغات تعطي ألوان الأزهار والثمار."},
+  {ch:"الفصل الأول · الخلية",q:"أي البلاستيدات تخزن النشاء في البطاطا؟",a:["البلاستيدات عديمة اللون","البلاستيدات الملونة","البلاستيدات الخضراء","الثايلاكويدات"],c:0,e:"يُخزن النشاء في البطاطا ضمن البلاستيدات عديمة اللون."},
+  {ch:"الفصل الأول · الخلية",q:"أين يوجد غشاء الثايلاكويد؟",a:["في البلاستيدة الخضراء","في المايتوكوندريا","في النواة","في جهاز كولجي"],c:0,e:"غشاء الثايلاكويد هو الغشاء الداخلي للبلاستيدة الخضراء."},
+  {ch:"الفصل الأول · الخلية",q:"أين توجد إنزيمات اختزال CO₂ إلى سكريات؟",a:["في سدى البلاستيدة الخضراء","على غشاء النواة","في الجسم المركزي","في الفجوة المتقلصة"],c:0,e:"إنزيمات اختزال ثاني أوكسيد الكاربون إلى سكريات توجد في سدى البلاستيدة الخضراء."},
+  {ch:"الفصل الأول · الخلية",q:"ما صبغة الكلوروفيل؟",a:["صبغة تمتص الطاقة الشمسية","صبغة هضمية","مادة لبناء الجدار الخلوي","إنزيم لتكوين البروتين"],c:0,e:"صبغة الكلوروفيل تمتص الطاقة الشمسية اللازمة لعملية البناء الضوئي."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة الهيكل الخلوي؟",a:["إعطاء الدعامة والحفاظ على شكل الخلية والمساعدة في الحركة","إنتاج السكريات","تكوين غشاء الثايلاكويد","هضم الغذاء فقط"],c:0,e:"الهيكل الخلوي يدعم الخلية ويحافظ على شكلها ويسهم في حركة وانتقال العضيات داخلها."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة الخيوط الدقيقة؟",a:["المساعدة في تقلص الخلية وانبساطها","حركة الكروموسومات فقط","إنتاج البروتين","تخزين الصبغات"],c:0,e:"الخيوط الدقيقة مسؤولة عن قدرة الخلية على التقلص والانبساط."},
+  {ch:"الفصل الأول · الخلية",q:"أي تركيب يلعب دوراً حيوياً في حركة الكروموسومات أثناء انقسام الخلية؟",a:["النبيبات الدقيقة","الفجوة المتقلصة","الرايبوسومات","البلاستيدات عديمة اللون"],c:0,e:"النبيبات الدقيقة تسهم في حركة الكروموسومات أثناء انقسام الخلية."},
+  {ch:"الفصل الأول · الخلية",q:"أي تركيب له دور في عملية انقسام الخلية؟",a:["الجسم المركزي","العصير الخلوي","صبغة الكلوروفيل","الجدار الخلوي فقط"],c:0,e:"للجسم المركزي دور مهم في عملية انقسام الخلية وتكوين خيوط المغزل."},
+  {ch:"الفصل الأول · الخلية",q:"ما التركيب الذي يوجد عند قاعدة الأهداب أو الأسواط وله دور في حركتها؟",a:["الجسم الحركي","النوية","الفجوة المتقلصة","الشبكة الكروموسومية"],c:0,e:"الجسم الحركي يوجد عند قاعدة الأهداب والأسواط وله دور مهم في حركتها."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة الفجوة المتقلصة؟",a:["التخلص من الماء الزائد والمواد الإبرازية الذائبة","تصنيع البروتين","تكوين الكروموسومات","إنتاج الطاقة الضوئية"],c:0,e:"تخلّص الفجوة المتقلصة الخلية من الماء الزائد والمواد الإبرازية الذائبة، كما في بعض الطلائعيات."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة الفجوة الغذائية؟",a:["هضم الغذاء داخل الفجوات","تكوين DNA","إنتاج الكلوروفيل","تحريك الكروموسومات"],c:0,e:"تقوم الفجوة الغذائية بهضم الغذاء داخل الفجوات بمساعدة إنزيمات الجسيمات الحالة."},
+  {ch:"الفصل الأول · الخلية",q:"ما العملية التي تُعرّف بأنها تثبيت ثاني أوكسيد الكاربون؟",a:["عملية بناء المواد العضوية","التنفس الخلوي","الانقسام السيتوبلازمي","التحلل الذاتي"],c:0,e:"عملية بناء المواد العضوية هي عملية تثبيت ثاني أوكسيد الكاربون."},
+  {ch:"الفصل الأول · الخلية",q:"في أي طور يتضاعف DNA؟",a:["الطور البيني","الطور التمهيدي","الطور الاستوائي","الطور النهائي"],c:0,e:"يتضاعف DNA في الطور البيني قبل بدء الانقسام."},
+  {ch:"الفصل الأول · الخلية",q:"في أي طور يحدث اختفاء النوية والغشاء النووي؟",a:["الطور التمهيدي","الطور النهائي","الطور الاستوائي","الطور البيني"],c:0,e:"يحدث اختفاء النوية والغشاء النووي في الطور التمهيدي."},
+  {ch:"الفصل الأول · الخلية",q:"في أي طور تظهر النجمة وتتكون خيوط المغزل؟",a:["الطور التمهيدي","الطور الاستوائي","الطور الانفصالي","الطور النهائي"],c:0,e:"يحدث ظهور النجمة وتكوين خيوط المغزل في الطور التمهيدي."},
+  {ch:"الفصل الأول · الخلية",q:"في أي طور تصطف الكروموسومات عند خط استواء المغزل؟",a:["الطور الاستوائي","الطور النهائي","الطور البيني","الطور التمهيدي"],c:0,e:"في الطور الاستوائي تصطف الكروموسومات عند خط استواء المغزل."},
+  {ch:"الفصل الأول · الخلية",q:"في أي طور تنفصل الكروماتيدات وتتجه نحو قطبي الخلية؟",a:["الطور الانفصالي","الطور التمهيدي","الطور النهائي","الطور البيني"],c:0,e:"يحدث انفصال الكروماتيدات وحركتها نحو قطبي الخلية في الطور الانفصالي."},
+  {ch:"الفصل الأول · الخلية",q:"متى تتكون النوية والغلاف النووي من جديد؟",a:["الطور النهائي","الطور الاستوائي","الطور الانفصالي","الطور البيني"],c:0,e:"تتكون النوية والغلاف النووي من جديد في الطور النهائي."},
+  {ch:"الفصل الأول · الخلية",q:"ما المقصود بالتصالبات؟",a:["نقاط ارتباط الكروماتيدات غير الشقيقة","ربط الكروماتيدين الشقيقين","حركة الكروموسومات إلى القطبين","تكوين الغشاء النووي"],c:0,e:"التصالبات هي نقاط ارتباط الكروماتيدات غير الشقيقة في الكروموسومين المتماثلين."},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة المايتوكوندريا؟",a:["التنفس الخلوي وإنتاج معظم ATP", "البناء الضوئي", "هضم الغذاء"],c:0,e:"الجواب الصحيح: التنفس الخلوي وإنتاج معظم ATP"},
+  {ch:"الفصل الأول · الخلية",q:"أين يقع غشاء الثايلاكويد؟",a:["في البلاستيدة الخضراء", "في المايتوكوندريا", "في النواة"],c:0,e:"الجواب الصحيح: في البلاستيدة الخضراء"},
+  {ch:"الفصل الأول · الخلية",q:"المسؤول عن تقلص الخلية وانبساطها",a:["الخيوط الدقيقة", "النبيبات الدقيقة", "الرايبوسومات"],c:0,e:"الجواب الصحيح: الخيوط الدقيقة"},
+  {ch:"الفصل الأول · الخلية",q:"مم تتكون النبيبات الدقيقة؟",a:["بروتين التيوبيولين", "بروتين الأكتين", "السيليلوز"],c:0,e:"الجواب الصحيح: بروتين التيوبيولين"},
+  {ch:"الفصل الأول · الخلية",q:"وظيفة الغشاء البلازمي",a:["التحكم بمرور المواد", "صنع البروتين", "خزن النشا"],c:0,e:"الجواب الصحيح: التحكم بمرور المواد"},
+  {ch:"الفصل الأول · الخلية",q:"ما الذي تمتاز به الشبكة البلازمية الخشنة؟",a:["وجود الرايبوسومات على سطحها", "خلوها من الرايبوسومات", "احتواؤها على الكلوروفيل"],c:0,e:"الجواب الصحيح: وجود الرايبوسومات على سطحها"},
+  {ch:"الفصل الأول · الخلية",q:"من وظائف الشبكة البلازمية الملساء",a:["إزالة سمية بعض السموم والأدوية", "البناء الضوئي", "تكوين خيوط المغزل"],c:0,e:"الجواب الصحيح: إزالة سمية بعض السموم والأدوية"},
+  {ch:"الفصل الأول · الخلية",q:"ماذا يسمى جهاز كولجي في النبات؟",a:["الدكتيوسوم", "الثايلاكويد", "الجسيم الحركي"],c:0,e:"الجواب الصحيح: الدكتيوسوم"},
+  {ch:"الفصل الأول · الخلية",q:"البلاستيدات التي تعطي ألوان الأزهار",a:["الملونة", "عديمة اللون", "الخضراء"],c:0,e:"الجواب الصحيح: الملونة"},
+  {ch:"الفصل الأول · الخلية",q:"سبب وجود النشا في درنة البطاطا",a:["البلاستيدات عديمة اللون", "البلاستيدات الملونة", "الفجوة المتقلصة"],c:0,e:"الجواب الصحيح: البلاستيدات عديمة اللون"},
+  {ch:"الفصل الأول · الخلية",q:"أين يوجد الجسيم الحركي؟",a:["عند قاعدة الأهداب والأسواط", "داخل النوية", "في سدى البلاستيدة"],c:0,e:"الجواب الصحيح: عند قاعدة الأهداب والأسواط"},
+  {ch:"الفصل الأول · الخلية",q:"وظيفة الفجوة المتقلصة",a:["التخلص من الماء الزائد", "بناء البروتين", "إنتاج الطاقة"],c:0,e:"الجواب الصحيح: التخلص من الماء الزائد"},
+  {ch:"الفصل الأول · الخلية",q:"ما فائدة الأعراف؟",a:["زيادة المساحة السطحية", "خزن الماء", "نقل الصفات الوراثية"],c:0,e:"الجواب الصحيح: زيادة المساحة السطحية"},
+  {ch:"الفصل الأول · الخلية",q:"أين توجد إنزيمات اختزال CO2 إلى سكريات؟",a:["في سدى البلاستيدة", "في أعراف المايتوكوندريا", "في النوية"],c:0,e:"الجواب الصحيح: في سدى البلاستيدة"},
+  {ch:"الفصل الأول · الخلية",q:"للنوية دور في تكوين",a:["الرايبوسومات", "الأسواط", "الجدار الخلوي"],c:0,e:"الجواب الصحيح: الرايبوسومات"},
+  {ch:"الفصل الأول · الخلية",q:"المسؤول عن التحول الشكلي",a:["الجسيمات الحالة", "الجسيمات المركزية", "البلاستيدات"],c:0,e:"الجواب الصحيح: الجسيمات الحالة"},
+  {ch:"الفصل الأول · الخلية",q:"نسبة الماء في السايتوبلازم تقريباً",a:["80%", "15%", "5%"],c:0,e:"الجواب الصحيح: 80%"},
+  {ch:"الفصل الأول · الخلية",q:"طبقات الجدار الخلوي",a:["الوسطى والابتدائي والثانوي", "الخارجية والوسطى والداخلية فقط للغشاء", "الابتدائي والنووي والبلازمي"],c:0,e:"الجواب الصحيح: الوسطى والابتدائي والثانوي"},
+  {ch:"الفصل الأول · الخلية",q:"مم يتركب الكروموسوم كيميائياً؟",a:["DNA وبروتين", "RNA ودهون", "سكريات ودهون"],c:0,e:"الجواب الصحيح: DNA وبروتين"},
+  {ch:"الفصل الأول · الخلية",q:"خلية حيوانية حية بلا نواة",a:["خلية الدم الحمراء الناضجة", "خلية الكبد", "الخلية العضلية"],c:0,e:"الجواب الصحيح: خلية الدم الحمراء الناضجة"},
+  {ch:"الفصل الأول · الخلية",q:"متى يتضاعف DNA؟",a:["الطور البيني", "الطور التمهيدي", "الطور النهائي"],c:0,e:"الجواب الصحيح: الطور البيني"},
+  {ch:"الفصل الأول · الخلية",q:"متى يختفي الغشاء النووي؟",a:["الطور التمهيدي", "الطور الانفصالي", "الطور البيني"],c:0,e:"الجواب الصحيح: الطور التمهيدي"},
+  {ch:"الفصل الأول · الخلية",q:"متى تتعلق الكروموسومات بخيوط المغزل عند خط الاستواء؟",a:["الطور الاستوائي", "الطور النهائي", "الطور البيني"],c:0,e:"الجواب الصحيح: الطور الاستوائي"},
+  {ch:"الفصل الأول · الخلية",q:"متى تتحرك الكروموسومات نحو القطبين؟",a:["الطور الانفصالي", "الطور التمهيدي", "الطور البيني"],c:0,e:"الجواب الصحيح: الطور الانفصالي"},
+  {ch:"الفصل الأول · الخلية",q:"متى يعود تكوين النوية والغشاء النووي؟",a:["الطور النهائي", "الطور الاستوائي", "الطور التمهيدي"],c:0,e:"الجواب الصحيح: الطور النهائي"},
+  {ch:"الفصل الأول · الخلية",q:"كيف ينقسم سايتوبلازم الخلية النباتية؟",a:["بتكوين الصفيحة الخلوية", "بالتخصر", "بالتبرعم"],c:0,e:"الجواب الصحيح: بتكوين الصفيحة الخلوية"},
+  {ch:"الفصل الأول · الخلية",q:"كيف ينقسم سايتوبلازم الخلية الحيوانية؟",a:["بالتخصر", "بالصفيحة الخلوية", "بالجدار الثانوي"],c:0,e:"الجواب الصحيح: بالتخصر"},
+  {ch:"الفصل الأول · الخلية",q:"متى يحدث التشابك (الإيثاق)؟",a:["الدور الازدواجي", "الدور القلادي", "الدور الحركي"],c:0,e:"الجواب الصحيح: الدور الازدواجي"},
+  {ch:"الفصل الأول · الخلية",q:"متى يحدث التعابر؟",a:["الدور التغلظي", "الدور الازدواجي", "الطور البيني"],c:0,e:"الجواب الصحيح: الدور التغلظي"},
+  {ch:"الفصل الأول · الخلية",q:"متى تظهر التصالبات؟",a:["الدور الانفراجي", "الدور القلادي", "الطور النهائي"],c:0,e:"الجواب الصحيح: الدور الانفراجي"},
+  {ch:"الفصل الأول · الخلية",q:"متى يتناقص عدد التصالبات؟",a:["الدور الحركي", "الدور الازدواجي", "الدور التغلظي"],c:0,e:"الجواب الصحيح: الدور الحركي"},
+  {ch:"الفصل الأول · الخلية",q:"متى تظهر تثخنات على شكل خرز؟",a:["الدور القلادي", "الدور الحركي", "الدور الانفراجي"],c:0,e:"الجواب الصحيح: الدور القلادي"},
+  {ch:"الفصل الأول · الخلية",q:"متى تنفصل الكروموسومات المتماثلة؟",a:["الانفصالي الأول", "الانفصالي الثاني", "التمهيدي الثاني"],c:0,e:"الجواب الصحيح: الانفصالي الأول"},
+  {ch:"الفصل الأول · الخلية",q:"متى تنفصل الكروماتيدات في الانقسام الاختزالي؟",a:["الانفصالي الثاني", "الانفصالي الأول", "التمهيدي الأول"],c:0,e:"الجواب الصحيح: الانفصالي الثاني"},
+  {ch:"الفصل الأول · الخلية",q:"ما الذي يربط الكروماتيدين الشقيقين؟",a:["الجزء المركزي", "التصالب", "النوية"],c:0,e:"الجواب الصحيح: الجزء المركزي"},
+  {ch:"الفصل الأول · الخلية",q:"ماذا يحدث للخلية في محلول عالي التركيز؟",a:["تنكمش (بلزمة)", "تنتفخ وتتمزق", "تنقسم"],c:0,e:"الجواب الصحيح: تنكمش (بلزمة)"},
+  {ch:"الفصل الأول · الخلية",q:"الخلية الحيوانية في محلول واطئ التركيز",a:["تنتفخ وتتمزق", "تنكمش", "لا تتأثر أبداً"],c:0,e:"الجواب الصحيح: تنتفخ وتتمزق"},
+  {ch:"الفصل الأول · الخلية",q:"مثال على خلية بدائية النواة",a:["البكتيريا", "الأميبا", "خلية البصل"],c:0,e:"الجواب الصحيح: البكتيريا"},
+  {ch:"الفصل الأول · الخلية",q:"ما وظيفة العصير الخلوي؟",a:["يحوي مواد مختلفة ذائبة", "بناء البروتين", "إنتاج ATP", "حركة الأهداب"],c:0,e:"الجواب الصحيح: يحوي مواد مختلفة ذائبة"},
+  {ch:"الفصل الأول · الخلية",q:"وظيفة الفجوة الغذائية",a:["هضم الغذاء", "طرح الماء", "صنع السيليلوز", "تكوين المغزل"],c:0,e:"الجواب الصحيح: هضم الغذاء"},
+  {ch:"الفصل الأول · الخلية",q:"من وظائف هيكل الخلية",a:["الدعامة والحفاظ على الشكل", "البناء الضوئي", "هضم السموم", "تكوين الرايبوسومات"],c:0,e:"الجواب الصحيح: الدعامة والحفاظ على الشكل"},
+  {ch:"الفصل الأول · الخلية",q:"مم يتركب الغشاء البلازمي؟",a:["طبقتين من الدهون المفسفرة تتخللهما بروتينات", "سيليلوز ولكنين", "DNA وبروتين", "نشا ودهون"],c:0,e:"الجواب الصحيح: طبقتين من الدهون المفسفرة تتخللهما بروتينات"},
+  {ch:"الفصل الأول · الخلية",q:"مم تتركب الرايبوسومات؟",a:["بروتين و RNA", "بروتين و DNA", "دهون وسكريات", "سيليلوز"],c:0,e:"الجواب الصحيح: بروتين و RNA"},
+  {ch:"الفصل الأول · الخلية",q:"ما الذي ينقل الأيونات من التركيز الواطئ إلى العالي؟",a:["المادة الحاملة", "الانتشار البسيط", "النوية", "الجدار الخلوي"],c:0,e:"الجواب الصحيح: المادة الحاملة"},
+  {ch:"الفصل الأول · الخلية",q:"متى يتضاعف الجسيم المركزي؟",a:["الطور البيني", "الطور الانفصالي", "الطور النهائي", "الطور الاستوائي"],c:0,e:"الجواب الصحيح: الطور البيني"},
+  {ch:"الفصل الأول · الخلية",q:"متى تظهر النجمة؟",a:["الطور التمهيدي", "الطور البيني", "الطور النهائي", "الطور الانفصالي"],c:0,e:"الجواب الصحيح: الطور التمهيدي"}
+];
+
+const bankCh2 = [
+  {ch:"الفصل الثاني · الأنسجة",q:"ما وظيفة الأنسجة المرستيمية القمية؟",a:["النمو في قمم الجذور والسيقان","استطالة السلاميات في النبات","النمو الثانوي وتكوين الخشب الثانوي","نقل الماء والمواد الغذائية"],c:0,e:"تستقر الأنسجة المرستيمية القمية في القمم النامية للساق والجذر وتقوم بوظيفة النمو فيها."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي نوع من الأنسجة المرستيمية يوجد في قواعد وقمم السلاميات والجزء القاعدي من نصل الورقة؟",a:["النسيج المرستيمي القمي","النسيج المرستيمي البيني","النسيج المرستيمي الجانبي","النسيج الأساس"],c:1,e:"النسيج المرستيمي البيني مسؤول عن استطالة السلاميات وإعادة النمو السريع في الأوراق الناضجة."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما المسؤول عن تكوين نسيجي الخشب واللحاء الثانويين في النباتات؟",a:["الكمبيوم الفليني","الكمبيوم الوعائي","النسيج المرستيمي القمي","النسيج البرنكيمي"],c:1,e:"الكمبيوم الوعائي من الأنسجة المرستيمية الجانبية وهو المسؤول عن تكوين الخشب واللحاء الثانويين."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما منشأ البشرة المحيطية في النباتات؟",a:["الكمبيوم الوعائي","الكمبيوم الفليني","النسيج الأساس","الكمبيوم الأولي"],c:1,e:"يقوم الكمبيوم الفليني بتكوين نسيج البشرة المحيطية ضمن النمو الثانوي في النباتات المعمرة."},
+  {ch:"الفصل الثاني · الأنسجة",q:"بماذا تسمى الخلايا البرنكيمية عند احتوائها على بلاستيدات خضر؟",a:["الخلايا الكلورونكيمية","الخلايا الصخرية","الخلايا الحارسة","الخلايا المرافقة"],c:0,e:"عندما تحوي الخلايا البرنكيمية بلاستيدات خضراء تُعرف بالخلايا الكلورونكيمية وتقوم بالبناء الضوئي."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما الوظيفة الأساسية للنسيج الكولنكيمي؟",a:["التهوية وخزن الغذاء","البناء الضوئي","الدعم والتقوية","امتصاص الماء والأملاح"],c:2,e:"تتميز خلايا النسيج الكولنكيمي بتغلظ جدرانها بشكل غير منتظم، ووظيفته الأساسية هي الدعم والتقوية."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي الأنسجة النباتية خلاياه ميتة ذات جدران مغلظة بالخشبين أو اللكنين، ومن أنواعه الألياف والخلايا الصخرية؟",a:["النسيج البرنكيمي","النسيج الكولنكيمي","النسيج السكلرنكيمي","نسيج البشرة"],c:2,e:"النسيج السكلرنكيمي يتكون من خلايا ميتة مغلظة الجدران تشمل الألياف والخلايا الصخرية، ووظيفته الدعم والتقوية."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما نوع النسيج الموجود في ثمرة الكمثرى؟",a:["نسيج برنكيمي","نسيج كولنكيمي","نسيج سكلرنكيمي","نسيج مرستيمي بيني"],c:2,e:"توجد الخلايا الصخرية (الحجرية) وهي أحد أنواع خلايا النسيج السكلرنكيمي في بعض الثمار مثل الكمثرى."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما الخلايا المسؤولة عن السيطرة على تبادل الغازات ضمن نسيج البشرة في النبات؟",a:["الخلايا المرافقة","أزواج الخلايا الحارسة","الخلايا الكلورونكيمية","الألياف النباتية"],c:1,e:"يقوم نسيج البشرة بالسيطرة على تبادل الغازات من خلال أزواج الخلايا الحارسة."},
+  {ch:"الفصل الثاني · الأنسجة",q:"كيف يمكن التمييز بين القصيبات والأوعية الخشبية في نسيج الخشب؟",a:["القصيبات تتميز بنهايات مدببة","القصيبات حية والأوعية ميتة","الأوعية تقوم بالخزن فقط","القصيبات توجد في اللحاء فقط"],c:0,e:"تمتاز القصيبات بنهاياتها المدببة مما يميزها عن أوعية الخشب، وكلاهما ينقل الماء والمواد المذابة."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي من مكونات نسيج اللحاء يقوم بنقل الكربوهيدرات من وإلى الأنابيب المنخلية؟",a:["ألياف اللحاء","القصيبات","الخلايا المرافقة","برنكيما الخشب"],c:2,e:"تتخصص الخلايا المرافقة ضمن نسيج اللحاء بنقل المواد الغذائية (الكربوهيدرات) من وإلى الأنابيب المنخلية."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي نسيج يبطن الأوعية الدموية وحويصلات الرئة وجسيمات مالبيجي، وتقوم خلاياه بوظيفة الانتشار والترشيح؟",a:["النسيج الظهاري الحرشفي البسيط","النسيج الظهاري المكعبي البسيط","النسيج الظهاري العمودي البسيط","النسيج الظهاري المتحول"],c:0,e:"النسيج الظهاري الحرشفي البسيط خلاياه مسطحة مضلعة ذات نواة مسطحة مركزية، ووظيفته الانتشار والترشيح."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين يوجد النسيج الظهاري المكعبي البسيط ذو النواة الكروية المركزية؟",a:["في بطانة الأمعاء","في بطانة نبيبات الكلية والغدد اللعابية","في بشرة الجلد","في بطانة الإحليل"],c:1,e:"يوجد النسيج الظهاري المكعبي البسيط في بطانة نبيبات الكلية وبعض الغدد كالغدد اللعابية، ووظيفته الإفراز والامتصاص."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما موقع النواة وشكلها في النسيج الظهاري العمودي البسيط؟",a:["مسطحة مركزية الموقع","كروية مركزية الموقع","بيضوية أقرب إلى القاعدة","تقع في مستويات مختلفة"],c:2,e:"خلايا النسيج الظهاري العمودي البسيط بشكل أعمدة طويلة، وأنويتها بيضوية أقرب إلى القاعدة."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما نوع النسيج المبطن للرغامي والقنوات الكبيرة للغدد اللعابية؟",a:["النسيج الظهاري العمودي البسيط","النسيج الظهاري العمودي المطبق الكاذب","النسيج الظهاري المطبق المكعبي","النسيج الظهاري المتحول"],c:1,e:"النسيج الظهاري العمودي المطبق الكاذب المهدب يبطن الرغامي، وغير المهدب يبطن القنوات الكبيرة للغدد اللعابية."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما نوع النسيج الموجود في بطانة التجويف الفمي والمريء؟",a:["النسيج الظهاري المطبق الحرشفي","النسيج الظهاري المطبق العمودي","النسيج الظهاري الحرشفي البسيط","النسيج الظهاري المتحول"],c:0,e:"النسيج الظهاري المطبق الحرشفي غير المتقرن يبطن التجويف الفمي والمريء، والمتقرن يوجد في بشرة الجلد."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين يوجد النسيج الظهاري المطبق المكعبي؟",a:["في بطانة الإحليل","في بطانة قنوات الغدد العرقية والنبيبات المنوية","في بطانة حوض الكلية","في بطانة الأمعاء"],c:1,e:"يبطن النسيج الظهاري المطبق المكعبي قنوات الغدد العرقية والنبيبات المنوية، ووظيفته الحماية والإفراز."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما النسيج الذي يبطن المثانة البولية والحالب وحوض الكلية، ويسمح لها بالتمدد والانكماش دون تمزق؟",a:["النسيج الظهاري المطبق العمودي","النسيج الظهاري المتحول","النسيج الظهاري المكعبي البسيط","النسيج الظهاري العمودي المطبق الكاذب"],c:1,e:"النسيج الظهاري المتحول خلايا طبقته السطحية كبيرة مظلية الشكل قابلة لتغيير شكلها في الأعضاء القابلة للتمدد."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي خلية من خلايا النسيج الضام مسؤولة عن تكوين جميع أنواع الألياف في النسيج الضام؟",a:["الأرومة الليفية","البلعم الكبير","الخلية البلازمية","الخلية البدينة"],c:0,e:"الأرومة الليفية أكثر خلايا النسيج الضام شيوعاً وتقوم بتكوين الألياف الصفر والبيض والشبكية."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما وظيفة الخلية البلازمية في النسيج الضام؟",a:["إفراز الهستامين والهيبارين","خزن الدهون لتوليد الطاقة","تكوين الأجسام المضادة وحماية الجسم من الإصابات","التحول إلى أي نوع من خلايا النسيج الضام"],c:2,e:"الخلية البلازمية تكون الأجسام المضادة وتتميز بترتيب مادتها الكروماتينية شعاعياً بما يشبه وجه الساعة أو عجلة العربة."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما وظيفة الهيبارين الذي تفرزه الخلية البدينة؟",a:["تقلص العضلات الملساء في القصيبات الرئوية","يمنع تخثر الدم داخل الأوعية الدموية","توسيع الشعيرات الدموية","التهام الأجسام الغريبة"],c:1,e:"تفرز الخلية البدينة الهيبارين الذي يمنع تخثر الدم داخل الأوعية الدموية، والهستامين الذي يقلص العضلات الملساء ويوسع الشعيرات."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما نوع النسيج الموجود في الأوتار؟",a:["نسيج ضام أبيض كثيف منتظم","نسيج ضام أصفر كثيف","نسيج ضام شبكي","نسيج ضام مخاطاني"],c:0,e:"الأوتار تتكون من نسيج ضام أبيض (مغراوي) كثيف منتظم، بينما أدمة الجلد نسيج ضام أبيض كثيف غير منتظم."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين يوجد النسيج الضام المخاطاني؟",a:["في الكبد ونقي العظم","في أدمة الجلد","في الحبل السري للجنين","في الرابط القفوي للعنق"],c:2,e:"النسيج الضام المخاطاني يتكون من أرومات ليفية ذات مظهر نجمي في مادة جيلاتينية مخاطية ويوجد في الحبل السري للجنين."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي نوع من الأنسجة الضامة المفككة يغلف الأوعية الدموية واللمفاوية والأعصاب ويعد أكثرها شيوعاً؟",a:["النسيج الضام الشبكي","النسيج الضام الهللي (الخلالي)","النسيج الضام الشحمي","النسيج الضام المتوسط"],c:1,e:"النسيج الضام الهللي يوجد تحت الجلد وبين أعضاء الجسم ويغلف الأوعية الدموية واللمفاوية والأعصاب."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما نوع الغضروف الموجود في الأقراص بين الفقرات، وما نوعه في صيوان الأذن على الترتيب؟",a:["غضروف شفاف، وغضروف ليفي أبيض","غضروف ليفي أبيض، وغضروف مطاط","غضروف مطاط، وغضروف شفاف","غضروف ليفي أبيض في كليهما"],c:1,e:"الأقراص بين الفقرات غضروف ليفي أبيض، وصيوان الأذن غضروف مطاط، أما الرغامي فغضروف شفاف."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما وظيفة قنوات فولكمان في العظم المصمت؟",a:["تخزن نقي العظم","تربط قنوات هافرس مع بعضها","تنتج كريات الدم الحمر","تفرز المخاطين الغضروفي"],c:1,e:"قنوات فولكمان قنوات مستعرضة في العظم المصمت تربط قنوات هافرس مع بعضها."},
+  {ch:"الفصل الثاني · الأنسجة",q:"بماذا تتميز خلايا الدم الحمراء في الجمل، وما الخلايا المقابلة للصفيحات الدموية في دم الطيور والبرمائيات؟",a:["قرصية مقعرة الوجهين، والبلعم الكبير","بيضوية محدبة الوجهين خالية من النواة، والخلايا الخثرية","كروية تحتوي نواة، والخلايا اللمفية","مغزلية الشكل، والخلايا البلازمية"],c:1,e:"خلايا الدم الحمراء في الجمل بيضوية محدبة الوجهين خالية من النواة، وتقابل الصفيحات الدموية في الطيور والبرمائيات الخلايا الخثرية."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما الإنزيم الذي تحرره الصفيحات الدموية ويلعب دوراً مهماً في تخثر الدم، ولماذا تكون خثرة اللمف لينة؟",a:["الهيبارين، ولأنه يسير في الأوعية الدموية","الثرومبوبلاستين، ولأن المحتوى البروتيني في اللمف قليل","السيروتونين، ولعدم احتوائه على خلايا لمفية","الهستامين، ولأن ماءه 90%"],c:1,e:"تحرر الصفيحات الدموية إنزيم الثرومبوبلاستين لتخثر الدم، وتكون خثرة اللمف لينة لا صلبة لأن محتواه البروتيني قليل."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما التركيب الذي يربط نهايات الألياف العضلية القلبية ببعضها، وما موقع النواة في العضلة الهيكلية؟",a:["الأوتار، ومفردة مركزية الموقع","الأقراص البينية، ومتعددة الأنوية محيطية الموقع","الأقراص البينية، ومفردة مركزية الموقع","الروابط البلازمية، وبيضوية قاعدية"],c:1,e:"ترتبط الألياف العضلية القلبية بالأقراص البينية، أما الليف العضلي الهيكلي فيكون متعدد الأنوية محيطية الموقع."},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما وظيفة حبيبات نسل في الخلية العصبية، وما وظيفة الدبق العصبي؟",a:["نقل الإيعاز العصبي، وتكوين الغلاف النخاعيني","مراكز لتجميع البروتين، وإسناد الخلايا العصبية وابتلاع البكتيريا والفتات الخلوي","توصيل الحوافز إلى جسم الخلية، وإفراز الهستامين","توليد الطاقة، وخزن الدهون"],c:1,e:"حبيبات نسل تمثل مراكز لتجمع البروتين في سيتوبلازم العصبونة، بينما الدبق العصبي يسند الخلايا العصبية ويبتلع البكتيريا والفتات الخلوي."},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين يوجد النسيج المرستيمي القمي؟",a:["قمم الجذور والسيقان", "الثمار", "أدمة الجلد"],c:0,e:"الجواب الصحيح: قمم الجذور والسيقان"},
+  {ch:"الفصل الثاني · الأنسجة",q:"المسؤول عن استطالة السلاميات",a:["المرستيم البيني", "المرستيم الجانبي", "نسيج البشرة"],c:0,e:"الجواب الصحيح: المرستيم البيني"},
+  {ch:"الفصل الثاني · الأنسجة",q:"من يكوّن الخشب واللحاء الثانويين؟",a:["الكمبيوم الوعائي", "الكمبيوم الفليني", "المرستيم القمي"],c:0,e:"الجواب الصحيح: الكمبيوم الوعائي"},
+  {ch:"الفصل الثاني · الأنسجة",q:"من يكوّن البشرة المحيطية؟",a:["الكمبيوم الفليني", "الكمبيوم الوعائي", "النسيج البرنكيمي"],c:0,e:"الجواب الصحيح: الكمبيوم الفليني"},
+  {ch:"الفصل الثاني · الأنسجة",q:"خلايا النسيج البرنكيمي",a:["حية رقيقة الجدران", "ميتة مغلظة", "حية بلا فجوات"],c:0,e:"الجواب الصحيح: حية رقيقة الجدران"},
+  {ch:"الفصل الثاني · الأنسجة",q:"خلايا النسيج الكولنكيمي",a:["حية متغلظة بشكل غير منتظم", "ميتة متغلظة باللكنين", "حية رقيقة دائماً"],c:0,e:"الجواب الصحيح: حية متغلظة بشكل غير منتظم"},
+  {ch:"الفصل الثاني · الأنسجة",q:"خلايا النسيج السكلرنكيمي",a:["ميتة مغلظة الجدران", "حية رقيقة", "غير متمايزة"],c:0,e:"الجواب الصحيح: ميتة مغلظة الجدران"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين توجد الخلايا الصخرية؟",a:["في ثمار مثل الكمثرى", "في قمة الجذر", "في الأنابيب المنخلية"],c:0,e:"الجواب الصحيح: في ثمار مثل الكمثرى"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ماذا تسمى البرنكيمية الحاوية بلاستيدات خضر؟",a:["الكلورنكيمية", "الكولنكيمية", "المرافقة"],c:0,e:"الجواب الصحيح: الكلورنكيمية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما الذي يسيطر على تبادل الغازات في البشرة؟",a:["الخلايا الحارسة", "الخلايا الصخرية", "القصيبات"],c:0,e:"الجواب الصحيح: الخلايا الحارسة"},
+  {ch:"الفصل الثاني · الأنسجة",q:"بماذا تتميز القصيبات عن أوعية الخشب؟",a:["نهاياتها مدببة", "خلاياها حية", "تنقل الغذاء من الورقة"],c:0,e:"الجواب الصحيح: نهاياتها مدببة"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي مما يأتي من مكونات اللحاء؟",a:["الأنابيب المنخلية", "القصيبات", "الأوعية الخشبية"],c:0,e:"الجواب الصحيح: الأنابيب المنخلية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"وظيفة الخلايا المرافقة",a:["نقل الكربوهيدرات من وإلى الأنابيب المنخلية", "الدعم فقط", "تبادل الغازات"],c:0,e:"الجواب الصحيح: نقل الكربوهيدرات من وإلى الأنابيب المنخلية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"وظيفة برنكيما الخشب",a:["الخزن", "الانقسام المستمر", "الحماية الخارجية"],c:0,e:"الجواب الصحيح: الخزن"},
+  {ch:"الفصل الثاني · الأنسجة",q:"على ماذا تستند الخلايا الظهارية؟",a:["غشاء قاعدي", "محافظ", "صفائح عظمية"],c:0,e:"الجواب الصحيح: غشاء قاعدي"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن حويصلات الرئة؟",a:["حرشفي بسيط", "مكعبي بسيط", "متحول"],c:0,e:"الجواب الصحيح: حرشفي بسيط"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن نبيبات الكلية؟",a:["مكعبي بسيط", "عمودي مطبق", "حرشفي مطبق"],c:0,e:"الجواب الصحيح: مكعبي بسيط"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن الأمعاء؟",a:["عمودي بسيط", "حرشفي مطبق", "متحول"],c:0,e:"الجواب الصحيح: عمودي بسيط"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن الرغامى؟",a:["عمودي مطبق كاذب مهدب", "مكعبي مطبق", "حرشفي بسيط"],c:0,e:"الجواب الصحيح: عمودي مطبق كاذب مهدب"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن المريء؟",a:["حرشفي مطبق", "عمودي بسيط", "مكعبي بسيط"],c:0,e:"الجواب الصحيح: حرشفي مطبق"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما نسيج بشرة الجلد؟",a:["حرشفي مطبق متقرن", "حرشفي بسيط", "متحول"],c:0,e:"الجواب الصحيح: حرشفي مطبق متقرن"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن المثانة والحالب؟",a:["ظهاري متحول", "عمودي بسيط", "مكعبي مطبق"],c:0,e:"الجواب الصحيح: ظهاري متحول"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن قنوات الغدد العرقية؟",a:["مكعبي مطبق", "حرشفي بسيط", "متحول"],c:0,e:"الجواب الصحيح: مكعبي مطبق"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما يبطن الإحليل (حسب الملزمة)؟",a:["عمودي مطبق", "مكعبي بسيط", "حرشفي بسيط"],c:0,e:"الجواب الصحيح: عمودي مطبق"},
+  {ch:"الفصل الثاني · الأنسجة",q:"شكل الخلايا السطحية في المتحول",a:["مظلية كبيرة", "صخرية", "مغزلية"],c:0,e:"الجواب الصحيح: مظلية كبيرة"},
+  {ch:"الفصل الثاني · الأنسجة",q:"وظيفة الحرشفي البسيط",a:["الانتشار والترشيح", "الحماية من الاحتكاك", "التقلص"],c:0,e:"الجواب الصحيح: الانتشار والترشيح"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أكثر خلايا النسيج الضام شيوعاً",a:["الأرومة الليفية", "الخلية البدينة", "البلعم الكبير"],c:0,e:"الجواب الصحيح: الأرومة الليفية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"الخلية المكونة للأجسام المضادة",a:["البلازمية", "الدهنية", "الحشوية المتوسطة"],c:0,e:"الجواب الصحيح: البلازمية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ماذا تفرز الخلية البدينة؟",a:["الهستامين والهيبارين", "الأجسام المضادة", "الألياف"],c:0,e:"الجواب الصحيح: الهستامين والهيبارين"},
+  {ch:"الفصل الثاني · الأنسجة",q:"الألياف التي تقاوم السحب",a:["البيض المغراوية", "الصفر المرنة", "الشبكية"],c:0,e:"الجواب الصحيح: البيض المغراوية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"النسيج الضام في الحبل السري",a:["المخاطاني", "الشبكي", "الشحمي"],c:0,e:"الجواب الصحيح: المخاطاني"},
+  {ch:"الفصل الثاني · الأنسجة",q:"غضروف صيوان الأذن",a:["مطاط", "شفاف", "ليفي أبيض"],c:0,e:"الجواب الصحيح: مطاط"},
+  {ch:"الفصل الثاني · الأنسجة",q:"الغضروف بين الفقرات",a:["ليفي أبيض", "مطاط", "شفاف"],c:0,e:"الجواب الصحيح: ليفي أبيض"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما الذي يربط قنوات هافرس؟",a:["قنوات فولكمان", "الأقراص البينية", "الأنابيب المنخلية"],c:0,e:"الجواب الصحيح: قنوات فولكمان"},
+  {ch:"الفصل الثاني · الأنسجة",q:"عمر خلية الدم الحمراء تقريباً",a:["120 يوماً", "10 أيام", "سنة"],c:0,e:"الجواب الصحيح: 120 يوماً"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أكثر خلايا الدم البيض نسبة",a:["العدلة", "القعدة", "الحمضة"],c:0,e:"الجواب الصحيح: العدلة"},
+  {ch:"الفصل الثاني · الأنسجة",q:"وظيفة الصفيحات الدموية",a:["المساعدة في تخثر الدم", "نقل الأوكسجين", "صنع الأجسام المضادة"],c:0,e:"الجواب الصحيح: المساعدة في تخثر الدم"},
+  {ch:"الفصل الثاني · الأنسجة",q:"مقارنة بالبلازما، اللمف",a:["أقل بروتيناً", "أكثر بروتيناً", "فيه كريات حمر أكثر"],c:0,e:"الجواب الصحيح: أقل بروتيناً"},
+  {ch:"الفصل الثاني · الأنسجة",q:"العضلة الإرادية هي",a:["الهيكلية", "الملساء", "القلبية"],c:0,e:"الجواب الصحيح: الهيكلية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين توجد الأقراص البينية؟",a:["العضلة القلبية", "العضلة الملساء", "العضلة الهيكلية"],c:0,e:"الجواب الصحيح: العضلة القلبية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"شكل الليف العضلي الأملس",a:["مغزلي", "أسطواني متفرع", "نجمي"],c:0,e:"الجواب الصحيح: مغزلي"},
+  {ch:"الفصل الثاني · الأنسجة",q:"الليف العضلي الهيكلي",a:["متعدد الأنوية المحيطية", "مفرد النواة المركزية", "عديم النواة"],c:0,e:"الجواب الصحيح: متعدد الأنوية المحيطية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"العضلة المخططة اللاإرادية",a:["القلبية", "الهيكلية", "الملساء"],c:0,e:"الجواب الصحيح: القلبية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"خيوط العضلات",a:["الأكتين والمايوسين", "التيوبيولين والسيليلوز", "المغراوية والمرنة"],c:0,e:"الجواب الصحيح: الأكتين والمايوسين"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما ينقل الحافز بعيداً عن جسم الخلية العصبية؟",a:["المحور", "التشجرات", "حبيبات نسل"],c:0,e:"الجواب الصحيح: المحور"},
+  {ch:"الفصل الثاني · الأنسجة",q:"وظيفة حبيبات نسل",a:["تجمع البروتين", "ربط العضلات", "تخثر الدم"],c:0,e:"الجواب الصحيح: تجمع البروتين"},
+  {ch:"الفصل الثاني · الأنسجة",q:"وظيفة خلايا الدبق العصبي",a:["إسناد الخلايا العصبية", "نقل الأوكسجين", "التقلص"],c:0,e:"الجواب الصحيح: إسناد الخلايا العصبية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين يوجد النسيج الضام الشحمي؟",a:["تحت الجلد ومواقع خزن الدهون", "الحبل السري", "قمم الجذور", "داخل العظم المصمت فقط"],c:0,e:"الجواب الصحيح: تحت الجلد ومواقع خزن الدهون"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أكثر أنواع النسيج الضام شيوعاً",a:["الهللي", "الشبكي", "المخاطاني", "المتوسط"],c:0,e:"الجواب الصحيح: الهللي"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أين يوجد النسيج الضام الشبكي؟",a:["الأعضاء اللمفية ونقي العظم والكبد", "الحبل السري", "صيوان الأذن", "الأوتار"],c:0,e:"الجواب الصحيح: الأعضاء اللمفية ونقي العظم والكبد"},
+  {ch:"الفصل الثاني · الأنسجة",q:"النسيج الضام غير المتخصص في الأجنة",a:["المتوسط", "الشحمي", "الكثيف", "الشبكي"],c:0,e:"الجواب الصحيح: المتوسط"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما الذي يجعل العظم صلباً؟",a:["أملاح الكالسيوم", "المخاطين الغضروفي", "الألياف الصفر", "البلازما"],c:0,e:"الجواب الصحيح: أملاح الكالسيوم"},
+  {ch:"الفصل الثاني · الأنسجة",q:"العظم الذي تترتب صفائحه بشكل حواجز غير منتظمة",a:["الإسفنجي", "المصمت", "الغضروف الشفاف", "الغضروف المطاط"],c:0,e:"الجواب الصحيح: الإسفنجي"},
+  {ch:"الفصل الثاني · الأنسجة",q:"نسبة البلازما في الدم تقريباً",a:["55%", "90%", "10%", "25%"],c:0,e:"الجواب الصحيح: 55%"},
+  {ch:"الفصل الثاني · الأنسجة",q:"أي خلايا دم بيض لا حبيبية؟",a:["اللمفية والوحيدة", "العدلة والقعدة", "الحمضة والعدلة", "القعدة والحمضة"],c:0,e:"الجواب الصحيح: اللمفية والوحيدة"},
+  {ch:"الفصل الثاني · الأنسجة",q:"من يلتهم خلايا الدم الميتة؟",a:["البلاعم الكبيرة", "الخلايا البدينة", "الأرومات الليفية", "الصفيحات"],c:0,e:"الجواب الصحيح: البلاعم الكبيرة"},
+  {ch:"الفصل الثاني · الأنسجة",q:"صبغة نقل الغازات في الدم",a:["الهيموغلوبين", "الكلوروفيل", "الهيبارين", "الهستامين"],c:0,e:"الجواب الصحيح: الهيموغلوبين"},
+  {ch:"الفصل الثاني · الأنسجة",q:"ما منشأ الغدد؟",a:["الأنسجة الظهارية", "الأنسجة العضلية", "الأنسجة العصبية", "الدم"],c:0,e:"الجواب الصحيح: الأنسجة الظهارية"},
+  {ch:"الفصل الثاني · الأنسجة",q:"الخلية العصبية ذات البروزين",a:["ثنائية القطب", "أحادية القطب", "متعددة الأقطاب", "أحادية القطب الكاذبة"],c:0,e:"الجواب الصحيح: ثنائية القطب"}
+];
+
+const $ = id => document.getElementById(id);
+const STORAGE_SESSION_KEY = "aynak_auth_session_v1";
+const STORAGE_BOARD_KEY = "aynak_local_board_v2";
+const STORAGE_SOUND_KEY = "aynak_sound_on_v2";
+const STORAGE_USERNAMES_KEY = "aynak_reserved_usernames_v1";
+
+const SUPABASE_URL = "https://fcoykhymmybmjtmsgprd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pKANYNoi91_rIVkqD-SzuQ_mrJkKrqr";
+const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+let session = null, currentUser = null, playerName = "", playerUsername = "", currentScreen = "auth";
+const bankCh3 = [
+  {ch:"الفصل الثالث · التكاثر",q:"من صفات الفيروسات",a:["متناهية في الصغر وتتكاثر داخل الخلايا الحية فقط", "تصنع بروتينها خارج الخلية", "لها مايتوكوندريا", "ترى بالعين المجردة"],c:0,e:"الجواب الصحيح: متناهية في الصغر وتتكاثر داخل الخلايا الحية فقط"},
+  {ch:"الفصل الثالث · التكاثر",q:"لماذا لا تتكاثر الفيروسات خارج الخلية الحية؟",a:["لافتقارها العضيات وأجهزة التنفس وبناء البروتين", "لعدم وجود حامض نووي فيها", "لأن حجمها كبير", "لأنها نباتية"],c:0,e:"الجواب الصحيح: لافتقارها العضيات وأجهزة التنفس وبناء البروتين"},
+  {ch:"الفصل الثالث · التكاثر",q:"المرحلة الأولى من تحلل البكتريا بالفيروس",a:["الاتصال", "الاختراق", "التحرر", "النضج"],c:0,e:"الجواب الصحيح: الاتصال"},
+  {ch:"الفصل الثالث · التكاثر",q:"بماذا يخترق الفيروس جدار البكتريا؟",a:["إنزيم يضعف روابط الجدار ثم يحقن DNA", "التخصر", "الأهداب", "الإقتران"],c:0,e:"الجواب الصحيح: إنزيم يضعف روابط الجدار ثم يحقن DNA"},
+  {ch:"الفصل الثالث · التكاثر",q:"كم تستغرق دورة تحلل البكتريا تقريباً؟",a:["25 دقيقة", "25 ساعة", "5 أيام", "ثانية واحدة"],c:0,e:"الجواب الصحيح: 25 دقيقة"},
+  {ch:"الفصل الثالث · التكاثر",q:"الملتهم الأولي هو",a:["DNA الفيروس المندمج مع DNA البكتريا دون تحطيمها", "فيروس يقتل الخلية فوراً", "بكتريا تأكل الفيروس", "غلاف الفيروس"],c:0,e:"الجواب الصحيح: DNA الفيروس المندمج مع DNA البكتريا دون تحطيمها"},
+  {ch:"الفصل الثالث · التكاثر",q:"التكاثر اللاجنسي في البكتريا",a:["الانشطار الثنائي", "التبرعم", "التقطيع", "التكاثر العذري"],c:0,e:"الجواب الصحيح: الانشطار الثنائي"},
+  {ch:"الفصل الثالث · التكاثر",q:"التكاثر الجنسي في البكتريا يتم بـ",a:["الاقتران", "الإخصاب المزدوج", "التلقيح الخلطي", "الانشطار"],c:0,e:"الجواب الصحيح: الاقتران"},
+  {ch:"الفصل الثالث · التكاثر",q:"ما الذي تمتلكه الخلية المعطية وتفتقده المستلمة؟",a:["عامل الخصوبة والهلب الجنسي", "الجدار الخلوي", "الكروموسوم", "الرايبوسومات"],c:0,e:"الجواب الصحيح: عامل الخصوبة والهلب الجنسي"},
+  {ch:"الفصل الثالث · التكاثر",q:"عامل الخصوبة هو",a:["قطعة دائرية صغيرة من DNA في السايتوبلازم", "بروتين في الجدار", "سوط", "إنزيم هاضم"],c:0,e:"الجواب الصحيح: قطعة دائرية صغيرة من DNA في السايتوبلازم"},
+  {ch:"الفصل الثالث · التكاثر",q:"التكاثر اللاجنسي في البرامسيوم",a:["الانشطار المستعرض", "الانشطار الطولي", "التبرعم", "التبوغ"],c:0,e:"الجواب الصحيح: الانشطار المستعرض"},
+  {ch:"الفصل الثالث · التكاثر",q:"كم نواة تنتج من الانقسام الاختزالي للنواة الصغيرة في اقتران البرامسيوم؟",a:["أربع", "اثنتان", "ثمانٍ", "واحدة"],c:0,e:"الجواب الصحيح: أربع"},
+  {ch:"الفصل الثالث · التكاثر",q:"ماذا يحدث للأنوية الأربع في البرامسيوم المقترن؟",a:["تنحل ثلاث وتبقى واحدة", "تبقى كلها", "تنحل اثنتان", "تتحد الأربع"],c:0,e:"الجواب الصحيح: تنحل ثلاث وتبقى واحدة"},
+  {ch:"الفصل الثالث · التكاثر",q:"ما يميز الإخصاب الذاتي في البرامسيوم",a:["لا يحصل فيه تبادل للأنوية", "يحتاج سلالتين", "لا تتكون فيه أنوية", "يحدث بالتبرعم"],c:0,e:"الجواب الصحيح: لا يحصل فيه تبادل للأنوية"},
+  {ch:"الفصل الثالث · التكاثر",q:"التكاثر اللاجنسي في اليوغلينا",a:["الانشطار الطولي", "الانشطار المستعرض", "التجزؤ", "الإقتران"],c:0,e:"الجواب الصحيح: الانشطار الطولي"},
+  {ch:"الفصل الثالث · التكاثر",q:"لماذا تختلف الفطريات عن النباتات؟",a:["غير ذاتية التغذية لفقدها البناء الضوئي", "لأنها لا تتكاثر", "لأنها بدائية النواة", "لأنها تتحرك بالأهداب"],c:0,e:"الجواب الصحيح: غير ذاتية التغذية لفقدها البناء الضوئي"},
+  {ch:"الفصل الثالث · التكاثر",q:"عفن الخبز الأسود يتكاثر",a:["جنسياً ولاجنسياً", "جنسياً فقط", "لاجنسياً فقط", "بالانشطار الثنائي فقط"],c:0,e:"الجواب الصحيح: جنسياً ولاجنسياً"},
+  {ch:"الفصل الثالث · التكاثر",q:"ماذا تعاني الزيجة المحاطة بجدار سميك في العفن؟",a:["انقساماً اختزالياً وتكوين الأبواغ", "انشطاراً ثنائياً", "تقطيعاً", "لا تنقسم"],c:0,e:"الجواب الصحيح: انقساماً اختزالياً وتكوين الأبواغ"},
+  {ch:"الفصل الثالث · التكاثر",q:"تعاقب الأجيال يعني",a:["تعاقب الطور البوغي والطور المشيجي", "تعاقب الذكور والإناث", "تعاقب البذور والثمار", "تعاقب الليل والنهار"],c:0,e:"الجواب الصحيح: تعاقب الطور البوغي والطور المشيجي"},
+  {ch:"الفصل الثالث · التكاثر",q:"المجموعة الكروموسومية للطور البوغي",a:["ثنائية 2س", "أحادية س", "ثلاثية 3س", "رباعية 4س"],c:0,e:"الجواب الصحيح: ثنائية 2س"},
+  {ch:"الفصل الثالث · التكاثر",q:"نبات البوليتراكم من",a:["الحزازيات", "السرخسيات", "النباتات الزهرية", "الفطريات"],c:0,e:"الجواب الصحيح: الحزازيات"},
+  {ch:"الفصل الثالث · التكاثر",q:"حافظة الأمشاج الذكرية تسمى",a:["الأنثريديا", "الأركيكونة", "الجويزاء", "المتك"],c:0,e:"الجواب الصحيح: الأنثريديا"},
+  {ch:"الفصل الثالث · التكاثر",q:"حافظة الأمشاج الأنثوية تسمى",a:["الأركيكونة", "الأنثريديا", "الميسم", "الثالوس"],c:0,e:"الجواب الصحيح: الأركيكونة"},
+  {ch:"الفصل الثالث · التكاثر",q:"الطور السائد في السرخسيات (البوليبوديوم)",a:["البوغي", "المشيجي", "لا يوجد طور سائد", "الجنيني"],c:0,e:"الجواب الصحيح: البوغي"},
+  {ch:"الفصل الثالث · التكاثر",q:"شكل الثالوس الأولي في السرخس",a:["قلبي أخضر", "كروي أحمر", "أسطواني أبيض", "نجمي أصفر"],c:0,e:"الجواب الصحيح: قلبي أخضر"},
+  {ch:"الفصل الثالث · التكاثر",q:"أين تقع الحافظات البوغية في السرخس؟",a:["السطح السفلي للورقة", "قمة الجذر", "داخل الساق", "السطح العلوي للبذرة"],c:0,e:"الجواب الصحيح: السطح السفلي للورقة"},
+  {ch:"الفصل الثالث · التكاثر",q:"وظيفة الأوراق الكأسية",a:["حماية البرعم الزهري قبل التفتح", "جذب الحشرات", "إنتاج حبوب اللقاح", "إنتاج البويضات"],c:0,e:"الجواب الصحيح: حماية البرعم الزهري قبل التفتح"},
+  {ch:"الفصل الثالث · التكاثر",q:"وظيفة الأوراق التويجية الملونة",a:["جذب الحشرات للتلقيح", "خزن الماء", "البناء الضوئي أساساً", "تكوين البذور"],c:0,e:"الجواب الصحيح: جذب الحشرات للتلقيح"},
+  {ch:"الفصل الثالث · التكاثر",q:"الأجزاء الأساسية في الزهرة",a:["الأسدية والمدقة", "الكأس والتويج", "التخت والعنق", "الكأس والتخت"],c:0,e:"الجواب الصحيح: الأسدية والمدقة"},
+  {ch:"الفصل الثالث · التكاثر",q:"تتكون المدقة من",a:["مبيض وقلم وميسم", "متك وخويط", "كأس وتويج", "قشرة ولب"],c:0,e:"الجواب الصحيح: مبيض وقلم وميسم"},
+  {ch:"الفصل الثالث · التكاثر",q:"الزهرة الكاملة هي التي",a:["تحتوي الأجزاء الأربعة جميعها", "تحتوي أسدية فقط", "تفقد التويج", "تكون بلا مدقة"],c:0,e:"الجواب الصحيح: تحتوي الأجزاء الأربعة جميعها"},
+  {ch:"الفصل الثالث · التكاثر",q:"أوراق نباتات ذوات الفلقة الواحدة تعرقها",a:["متوازٍ", "شبكي", "دائري", "معدوم"],c:0,e:"الجواب الصحيح: متوازٍ"},
+  {ch:"الفصل الثالث · التكاثر",q:"خلايا الأم للأبواغ الصغيرة توجد في",a:["المتك", "المبيض", "الميسم", "التخت"],c:0,e:"الجواب الصحيح: المتك"},
+  {ch:"الفصل الثالث · التكاثر",q:"ماذا ينتج من انقسام نواة البوغ الصغير؟",a:["خلية أنبوبية وخلية مولدة", "خليتان مساعدتان", "ثماني أنوية", "بيضة وسويداء"],c:0,e:"الجواب الصحيح: خلية أنبوبية وخلية مولدة"},
+  {ch:"الفصل الثالث · التكاثر",q:"حبة اللقاح تمثل",a:["الطور المشيجي الذكري غير الناضج", "الطور البوغي", "الجنين", "الطور المشيجي الأنثوي"],c:0,e:"الجواب الصحيح: الطور المشيجي الذكري غير الناضج"},
+  {ch:"الفصل الثالث · التكاثر",q:"ماذا تكون الخلية المولدة؟",a:["خليتين ذكريتين", "أنبوب اللقاح", "السويداء", "الجنين"],c:0,e:"الجواب الصحيح: خليتين ذكريتين"},
+  {ch:"الفصل الثالث · التكاثر",q:"كم بوغاً كبيراً ينحل بعد الانقسام الاختزالي في الجويزاء؟",a:["ثلاثة ويبقى واحد فعال", "اثنان", "لا ينحل شيء", "الأربعة كلها"],c:0,e:"الجواب الصحيح: ثلاثة ويبقى واحد فعال"},
+  {ch:"الفصل الثالث · التكاثر",q:"كم نواة في الكيس الجنيني الناضج؟",a:["ثمانٍ", "أربع", "اثنتان", "ست عشرة"],c:0,e:"الجواب الصحيح: ثمانٍ"},
+  {ch:"الفصل الثالث · التكاثر",q:"النواتان في وسط الكيس الجنيني",a:["القطبيتان", "المساعدتان", "السمتيتان", "الذكريتان"],c:0,e:"الجواب الصحيح: القطبيتان"},
+  {ch:"الفصل الثالث · التكاثر",q:"الإخصاب المزدوج يعني",a:["اتحاد خلية ذكرية بالبيضة والأخرى بالنواتين القطبيتين", "دخول أنبوبي لقاح", "إخصاب بيضتين بخلية واحدة", "تلقيح زهرتين"],c:0,e:"الجواب الصحيح: اتحاد خلية ذكرية بالبيضة والأخرى بالنواتين القطبيتين"},
+  {ch:"الفصل الثالث · التكاثر",q:"المجموعة الكروموسومية لنسيج السويداء",a:["3س", "2س", "س", "4س"],c:0,e:"الجواب الصحيح: 3س"},
+  {ch:"الفصل الثالث · التكاثر",q:"وظيفة السويداء",a:["خزن الغذاء للجنين", "تكوين الغلاف الزهري", "امتصاص الماء من التربة", "جذب الحشرات"],c:0,e:"الجواب الصحيح: خزن الغذاء للجنين"},
+  {ch:"الفصل الثالث · التكاثر",q:"التلقيح الخلطي هو انتقال اللقاح إلى",a:["ميسم زهرة على نبات آخر", "ميسم الزهرة نفسها", "متك الزهرة نفسها", "جذر النبات"],c:0,e:"الجواب الصحيح: ميسم زهرة على نبات آخر"},
+  {ch:"الفصل الثالث · التكاثر",q:"أي نبات يلقحه الإنسان؟",a:["النخيل", "الحنطة", "البردي", "الخيار"],c:0,e:"الجواب الصحيح: النخيل"},
+  {ch:"الفصل الثالث · التكاثر",q:"مم تتكون الثمرة أساساً؟",a:["نمو وتضخم المبيض", "نمو المتك", "نمو الكأس", "نمو الميسم"],c:0,e:"الجواب الصحيح: نمو وتضخم المبيض"},
+  {ch:"الفصل الثالث · التكاثر",q:"الثمرة التي تنتج من مبايض بلا إخصاب",a:["عذرية بلا بذور", "مركبة دائماً", "جافة بذرية", "متجمعة"],c:0,e:"الجواب الصحيح: عذرية بلا بذور"},
+  {ch:"الفصل الثالث · التكاثر",q:"ثمرة التوت الأسود",a:["متجمعة", "بسيطة", "مركبة من أزهار", "عذرية"],c:0,e:"الجواب الصحيح: متجمعة"},
+  {ch:"الفصل الثالث · التكاثر",q:"ثمرة الأناناس",a:["مركبة", "بسيطة", "متجمعة من زهرة واحدة", "جافة"],c:0,e:"الجواب الصحيح: مركبة"},
+  {ch:"الفصل الثالث · التكاثر",q:"سبب احمرار الطماطة عند النضج",a:["تحلل الكلوروفيل وظهور الصبغات الكاروتينية", "زيادة الكلوروفيل", "فقدان الماء", "تكون السويداء"],c:0,e:"الجواب الصحيح: تحلل الكلوروفيل وظهور الصبغات الكاروتينية"},
+  {ch:"الفصل الثالث · التكاثر",q:"أغلفة البويضة تكون بعد الإخصاب",a:["غلاف البذرة (القصرة)", "الجنين", "السويداء", "قشرة الثمرة"],c:0,e:"الجواب الصحيح: غلاف البذرة (القصرة)"},
+  {ch:"الفصل الثالث · التكاثر",q:"ما يساعد بذور البردي على الانتشار بالرياح؟",a:["خفتها ووجود شعيرات كالمظلة", "وجود أشواك", "ثقلها", "التصاقها بالماء"],c:0,e:"الجواب الصحيح: خفتها ووجود شعيرات كالمظلة"},
+  {ch:"الفصل الثالث · التكاثر",q:"أول مراحل تكوين الجنين في ذوات الفلقتين",a:["الزيجة", "القلب", "الطوربيد", "التكور"],c:0,e:"الجواب الصحيح: الزيجة"},
+  {ch:"الفصل الثالث · التكاثر",q:"الضفدع يتكاثر",a:["جنسياً فقط", "لاجنسياً فقط", "بالطريقتين", "عذرياً"],c:0,e:"الجواب الصحيح: جنسياً فقط"},
+  {ch:"الفصل الثالث · التكاثر",q:"قناة المني في ذكر الضفدع تنقل",a:["النطف والبول", "البيوض", "الدم", "الدهون"],c:0,e:"الجواب الصحيح: النطف والبول"},
+  {ch:"الفصل الثالث · التكاثر",q:"وظيفة الأجسام الدهنية في الضفدع",a:["خزن الدهون لإنماء الخصى والمبايض", "إنتاج البيوض", "نقل النطف", "التنفس"],c:0,e:"الجواب الصحيح: خزن الدهون لإنماء الخصى والمبايض"},
+  {ch:"الفصل الثالث · التكاثر",q:"وظيفة الأقنية الصادرة في الضفدع",a:["نقل النطف من الخصية إلى الكلية", "نقل البيوض", "خزن الدهون", "هضم الغذاء"],c:0,e:"الجواب الصحيح: نقل النطف من الخصية إلى الكلية"},
+  {ch:"الفصل الثالث · التكاثر",q:"لماذا تقع الخصيتان خارج تجويف الجسم في الإنسان؟",a:["للمحافظة على حرارة مناسبة لتكوين النطف", "لحمايتها من الأشعة", "لخزن البول", "لزيادة وزنها"],c:0,e:"الجواب الصحيح: للمحافظة على حرارة مناسبة لتكوين النطف"},
+  {ch:"الفصل الثالث · التكاثر",q:"وظيفة البربخ",a:["نضج النطف وخزنها", "إنتاج الهرمونات الأنثوية", "نقل البيوض", "إفراز الأنسولين"],c:0,e:"الجواب الصحيح: نضج النطف وخزنها"},
+  {ch:"الفصل الثالث · التكاثر",q:"القمة الرأسية للنطفة تفرز مواد",a:["تحلل أغشية البيضة", "تكون المشيمة", "تغذي الذيل", "تمنع الحركة"],c:0,e:"الجواب الصحيح: تحلل أغشية البيضة"},
+  {ch:"الفصل الثالث · التكاثر",q:"القطعة الوسطية للنطفة تحوي نبيبات طولية",a:["تسيطر على حركة الذيل", "تحمل النواة", "تنتج البيوض", "تكون الجنين"],c:0,e:"الجواب الصحيح: تسيطر على حركة الذيل"},
+  {ch:"الفصل الثالث · التكاثر",q:"أين يحدث الإخصاب في أنثى الإنسان؟",a:["الثلث العلوي من قناة البيض", "المهبل", "عنق الرحم", "المبيض"],c:0,e:"الجواب الصحيح: الثلث العلوي من قناة البيض"},
+  {ch:"الفصل الثالث · التكاثر",q:"هرمون FSH يحفز",a:["نمو الحويصلة المبيضية", "تكوين الجسم الأصفر بعد الإباضة", "إدرار الحليب", "تخثر الدم"],c:0,e:"الجواب الصحيح: نمو الحويصلة المبيضية"},
+  {ch:"الفصل الثالث · التكاثر",q:"هرمون LH يحفز",a:["تكوين الجسم الأصفر", "نمو العظام", "تكوين النطف البدائية", "هضم الغذاء"],c:0,e:"الجواب الصحيح: تكوين الجسم الأصفر"},
+  {ch:"الفصل الثالث · التكاثر",q:"ماذا يفرز الجسم الأصفر؟",a:["البروجستيرون", "FSH", "LH", "الأنسولين"],c:0,e:"الجواب الصحيح: البروجستيرون"},
+  {ch:"الفصل الثالث · التكاثر",q:"من يفرز البروجستيرون في أشهر الحمل الأخيرة؟",a:["المشيمة", "المبيض فقط", "الغدة الدرقية", "الرحم"],c:0,e:"الجواب الصحيح: المشيمة"},
+  {ch:"الفصل الثالث · التكاثر",q:"ينشأ من انقسام الخلية البيضية الأولية",a:["خلية بيضية ثانوية وجسم قطبي أول", "أربع بيوض", "نطفتان", "سليفتا بيوض"],c:0,e:"الجواب الصحيح: خلية بيضية ثانوية وجسم قطبي أول"},
+  {ch:"الفصل الثالث · التكاثر",q:"الناتج النهائي لتكوين البيوض",a:["بيضة ناضجة وثلاثة أجسام قطبية", "أربع بيوض ناضجة", "بيضتان وجسمان", "بيضة واحدة فقط بلا أجسام"],c:0,e:"الجواب الصحيح: بيضة ناضجة وثلاثة أجسام قطبية"},
+  {ch:"الفصل الثالث · التكاثر",q:"الخلية النطفية الأولية تنقسم اختزالياً أولاً إلى",a:["خليتين نطفيتين ثانويتين", "أربع نطف ناضجة", "جسمين قطبيين", "سليفتي نطف"],c:0,e:"الجواب الصحيح: خليتين نطفيتين ثانويتين"},
+  {ch:"الفصل الثالث · التكاثر",q:"التكاثر العذري هو",a:["نمو الجنين من بيضة غير مخصبة", "اتحاد مشيجين متماثلين", "التبرعم", "الإخصاب الذاتي"],c:0,e:"الجواب الصحيح: نمو الجنين من بيضة غير مخصبة"},
+  {ch:"الفصل الثالث · التكاثر",q:"ذكور نحل العسل تنتج من",a:["بيوض غير مخصبة", "بيوض مخصبة", "التبرعم", "التقطيع"],c:0,e:"الجواب الصحيح: بيوض غير مخصبة"},
+  {ch:"الفصل الثالث · التكاثر",q:"حيوان خنثي",a:["دودة الأرض", "الضفدع", "الإنسان", "نحل العسل"],c:0,e:"الجواب الصحيح: دودة الأرض"}
+];
+const bankCh4 = [
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التمايز الخلوي هو",a:["اكتساب الخلايا الجنينية المقدرة الوظيفية", "زيادة عدد الخلايا فقط", "موت الخلايا", "اندماج خليتين"],c:0,e:"الجواب الصحيح: اكتساب الخلايا الجنينية المقدرة الوظيفية"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التكوين الجنيني هو تكوين الفرد من",a:["بيضة مخصبة حتى يكتمل", "خلية عصبية", "نطفة وحدها", "نسيج عظمي"],c:0,e:"الجواب الصحيح: بيضة مخصبة حتى يكتمل"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"العلم الذي يدرس مراحل التكوين الجنيني",a:["علم الأجنة", "علم الأنسجة", "علم الوراثة", "علم البيئة"],c:0,e:"الجواب الصحيح: علم الأجنة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"لمن تنسب نظرية التكوين التراكمي؟",a:["وولف", "روكس", "بونت", "ويلموت"],c:0,e:"الجواب الصحيح: وولف"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"القزم الجنيني حسب نظرية قبل التشكل يوجد في",a:["البيضة أو رأس النطفة", "الرحم فقط", "المشيمة", "الحبل السري"],c:0,e:"الجواب الصحيح: البيضة أو رأس النطفة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"قانون فون بير ينص على أن",a:["الصفات العامة تظهر قبل الصفات الخاصة", "الصفات الخاصة تظهر أولاً", "الجنين مكتمل داخل البيضة", "الأعضاء لا تتمايز"],c:0,e:"الجواب الصحيح: الصفات العامة تظهر قبل الصفات الخاصة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التحريض الجنيني اكتشفه",a:["سبيمان وهيلدا مانكولد", "ليفنهوك وبونت", "فون بير وروكس", "وولف وأبقراط"],c:0,e:"الجواب الصحيح: سبيمان وهيلدا مانكولد"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"قتل روكس إحدى فلجتي بيضة الضفدع فتكوّن",a:["جنين ناقص التكوين", "جنينان كاملان", "جنين طبيعي تماماً", "لا شيء إطلاقاً"],c:0,e:"الجواب الصحيح: جنين ناقص التكوين"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التفلج سلسلة من",a:["انقسامات خيطية متكررة للبيضة المخصبة", "انقسامات اختزالية", "اندماجات خلوية", "انشطارات طولية"],c:0,e:"الجواب الصحيح: انقسامات خيطية متكررة للبيضة المخصبة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"كرة الخلايا الناتجة من التفلج",a:["الأريمة", "المعيدة", "العصيبة", "الجسم الأصفر"],c:0,e:"الجواب الصحيح: الأريمة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"المعيدة في اللافقريات والحبليات الأولية مؤلفة من",a:["طبقتين جرثوميتين", "ثلاث طبقات", "طبقة واحدة", "أربع طبقات"],c:0,e:"الجواب الصحيح: طبقتين جرثوميتين"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"المرحلة التي تتجمع فيها الأنسجة بشكل أعضاء",a:["التعضي", "التفلج", "الإخصاب", "التمعد"],c:0,e:"الجواب الصحيح: التعضي"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"نوع النمو الحاصل بزيادة المواد بين الخلوية",a:["الخلالي (البيني)", "التكاثر الخلوي", "نمو الخلايا المفردة", "التفلج"],c:0,e:"الجواب الصحيح: الخلالي (البيني)"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"مثال على النمو الخلالي",a:["الغضروف الزجاجي", "الخلية العصبية", "البكتريا", "كريات الدم"],c:0,e:"الجواب الصحيح: الغضروف الزجاجي"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"مثال على نمو الخلايا المفردة بالحجم",a:["الخلايا العصبية", "خلايا الدم الحمراء", "خلايا الغضروف", "خلايا البشرة"],c:0,e:"الجواب الصحيح: الخلايا العصبية"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"المستوى البروتوبلازمي للتعضي يظهر في",a:["الأحياء وحيدة الخلية", "الديدان المسطحة", "الإنسان", "الإسفنجيات"],c:0,e:"الجواب الصحيح: الأحياء وحيدة الخلية"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"مستعمرة الفولفكس تمثل المستوى",a:["الخلوي", "البروتوبلازمي", "الجهاز العضوي", "الأنسجة المتعضية"],c:0,e:"الجواب الصحيح: الخلوي"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"يبدأ مستوى الأنسجة المتعضية في",a:["الديدان المسطحة", "الطليعيات", "الإسفنجيات", "الفولفكس"],c:0,e:"الجواب الصحيح: الديدان المسطحة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"أعلى مستويات التعضي",a:["الجهاز العضوي", "النسيج الخلوي", "الخلوي", "البروتوبلازمي"],c:0,e:"الجواب الصحيح: الجهاز العضوي"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"متلازمة داون سببها",a:["شذوذ في الكروموسومات الجسمية", "نقص الماء", "عدوى بكتيرية", "كثرة الحركة"],c:0,e:"الجواب الصحيح: شذوذ في الكروموسومات الجسمية"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"من أهمية حامض الفوليك للحامل",a:["تقليل تشوهات الأنبوب العصبي", "زيادة عدد الأجنة", "منع الولادة", "علاج داون"],c:0,e:"الجواب الصحيح: تقليل تشوهات الأنبوب العصبي"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"العقم الناتج عن الإشعاع يعتمد على",a:["الجرعة وزمن التعرض وعمر الشخص", "لون العين", "فصيلة الدم فقط", "طول الشخص"],c:0,e:"الجواب الصحيح: الجرعة وزمن التعرض وعمر الشخص"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التوائم المتماثلة تنتج من",a:["بيضة واحدة مخصبة بنطفة واحدة", "بيضتين ونطفتين", "بيضتين ونطفة", "ثلاث بيوض"],c:0,e:"الجواب الصحيح: بيضة واحدة مخصبة بنطفة واحدة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التوائم الأخوية تنتج من",a:["بيضتين منفصلتين كل منهما بنطفة", "انقسام بيضة واحدة", "بيضة ونطفتين فقط", "خلية جسمية"],c:0,e:"الجواب الصحيح: بيضتين منفصلتين كل منهما بنطفة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التوائم السيامية سببها",a:["انفصال غير تام للبيضة المخصبة", "إخصاب بيضتين", "استنساخ", "تجميد الأجنة"],c:0,e:"الجواب الصحيح: انفصال غير تام للبيضة المخصبة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"التوأم الطفيلي",a:["توأم ملتحم أحدهما صغير متطفل على الآخر", "توأم من أبوين مختلفين", "توأم أخوي", "توأم أنابيب"],c:0,e:"الجواب الصحيح: توأم ملتحم أحدهما صغير متطفل على الآخر"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"الخلايا الجذعية هي",a:["غير متخصصة تنقسم وتتجدد", "متخصصة لا تنقسم", "خلايا ميتة", "خلايا دم حمراء"],c:0,e:"الجواب الصحيح: غير متخصصة تنقسم وتتجدد"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"ما يميز الخلايا الجذعية البالغة",a:["قليلة وصعبة العزل وتقل مع العمر", "كثيرة وسهلة العزل", "غير محدودة التخصص", "لا توجد في الجسم"],c:0,e:"الجواب الصحيح: قليلة وصعبة العزل وتقل مع العمر"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"درجة حرارة سائل النتروجين المستعمل بالحفظ",a:["-196 مئوية", "-19 مئوية", "صفر مئوي", "-60 مئوية"],c:0,e:"الجواب الصحيح: -196 مئوية"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"من استعمالات الخلايا الجذعية",a:["التغلب على الرفض المناعي بزراعة الأعضاء", "زيادة طول البالغين", "إيقاف الانقسام", "تغيير فصيلة الدم"],c:0,e:"الجواب الصحيح: التغلب على الرفض المناعي بزراعة الأعضاء"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"أعلن ويلموت استنساخ دوللي عام",a:["1997", "1977", "2007", "1953"],c:0,e:"الجواب الصحيح: 1997"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"الخلية المعطية في استنساخ دوللي أخذت من",a:["الضرع (الغدد اللبنية)", "الكبد", "الدم", "المبيض"],c:0,e:"الجواب الصحيح: الضرع (الغدد اللبنية)"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"ماذا أزيل من بيضة النعجة الأخرى؟",a:["النواة", "الغشاء", "السايتوبلازم", "الرايبوسومات"],c:0,e:"الجواب الصحيح: النواة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"كيف دمجت الخليتان في استنساخ دوللي؟",a:["بنبضة كهربائية", "بالتجميد", "بالإشعاع", "بالمضادات الحيوية"],c:0,e:"الجواب الصحيح: بنبضة كهربائية"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"فترة حمل النعجة التي ولدت دوللي",a:["خمسة أشهر", "تسعة أشهر", "شهران", "سنة"],c:0,e:"الجواب الصحيح: خمسة أشهر"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"الاستنساخ يعد",a:["تكاثراً لاجنسياً", "تكاثراً جنسياً", "تلقيحاً خلطياً", "تكاثراً عذرياً طبيعياً"],c:0,e:"الجواب الصحيح: تكاثراً لاجنسياً"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"الإخصاب الصناعي داخل الجسم يتم بـ",a:["حقن السائل المنوي في رحم الزوجة", "إخصاب في أنبوب اختبار", "نقل جنين مجمد فقط", "استنساخ"],c:0,e:"الجواب الصحيح: حقن السائل المنوي في رحم الزوجة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"أيهما أكثر نجاحاً وكلفة؟",a:["الإخصاب خارج الجسم", "الإخصاب داخل الجسم", "متساويان", "كلاهما مجاني"],c:0,e:"الجواب الصحيح: الإخصاب خارج الجسم"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"كم جنيناً ينقل عادة في طفل الأنابيب حسب الملزمة؟",a:["ثلاثة", "واحد دائماً", "عشرة", "ستة"],c:0,e:"الجواب الصحيح: ثلاثة"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"لماذا نجاح تجميد البويضة أقل من الأجنة؟",a:["قد يؤثر التجميد على كروموسوماتها", "لأنها بلا نواة", "لأنها صغيرة جداً", "لأنها لا تجمد"],c:0,e:"الجواب الصحيح: قد يؤثر التجميد على كروموسوماتها"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"متى تستعمل بنوك الحيوانات المنوية؟",a:["قبل العلاج الكيمياوي للسرطان", "عند الزكام", "بعد كسر العظم", "لعلاج فقر الدم"],c:0,e:"الجواب الصحيح: قبل العلاج الكيمياوي للسرطان"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"من وصف النطفة عام 1677؟",a:["ليفنهوك", "بونت", "وولف", "روكس"],c:0,e:"الجواب الصحيح: ليفنهوك"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"من أوضح النمو العذري لبيوض بعض الحشرات 1745؟",a:["بونت", "فون بير", "ليفنهوك", "سبيمان"],c:0,e:"الجواب الصحيح: بونت"},
+  {ch:"الفصل الرابع · التكوين الجنيني",q:"المدة المطلوبة بين حمل وآخر على الأقل",a:["سنتان", "شهران", "ستة أشهر", "عشر سنوات"],c:0,e:"الجواب الصحيح: سنتان"}
+];
+const bankCh5 = [
+  {ch:"الفصل الخامس · الوراثة",q:"علم الوراثة هو العلم الذي يدرس",a:["انتقال الصفات الوراثية من الآباء إلى الأبناء", "تركيب العظام فقط", "وظائف الجهاز الهضمي", "سلوك الحيوان فقط"],c:0,e:"الجواب الصحيح: انتقال الصفات الوراثية من الآباء إلى الأبناء"},
+  {ch:"الفصل الخامس · الوراثة",q:"الطراز المظهري يعني",a:["الصفات المشاهدة على الكائن الحي", "تركيب الجينات فقط", "عدد الكروموسومات فقط", "نوع الأمشاج فقط"],c:0,e:"الجواب الصحيح: الصفات المشاهدة على الكائن الحي"},
+  {ch:"الفصل الخامس · الوراثة",q:"الطراز الوراثي يعبّر عن",a:["التركيب الجيني للفرد", "المظهر الخارجي فقط", "البيئة المحيطة", "العمر"],c:0,e:"الجواب الصحيح: التركيب الجيني للفرد"},
+  {ch:"الفصل الخامس · الوراثة",q:"الجين هو",a:["وحدة وراثية تتحكم بصفة معينة", "نوع من الخلايا", "عضية خلوية", "نسيج ضام"],c:0,e:"الجواب الصحيح: وحدة وراثية تتحكم بصفة معينة"},
+  {ch:"الفصل الخامس · الوراثة",q:"الأليلان هما",a:["صورتان بديلتان للجين نفسه", "كروموسومان جنسيان فقط", "نوعان من الأمشاج", "صفتان بيئيتان"],c:0,e:"الجواب الصحيح: صورتان بديلتان للجين نفسه"},
+  {ch:"الفصل الخامس · الوراثة",q:"الفرد النقي لصفة معينة يكون",a:["متماثل الأليلات", "متغاير الأليلات", "عديم الكروموسومات", "ثلاثي المجموعة"],c:0,e:"الجواب الصحيح: متماثل الأليلات"},
+  {ch:"الفصل الخامس · الوراثة",q:"الفرد الهجين يكون",a:["متغاير الأليلات للصفة", "متماثل الأليلات دائماً", "خالياً من الجينات", "يحمل أليلًا واحداً فقط"],c:0,e:"الجواب الصحيح: متغاير الأليلات للصفة"},
+  {ch:"الفصل الخامس · الوراثة",q:"قانون مندل الأول هو قانون",a:["انعزال العوامل", "التوزيع الحر", "الارتباط التام", "الطفرة"],c:0,e:"الجواب الصحيح: انعزال العوامل"},
+  {ch:"الفصل الخامس · الوراثة",q:"ينص قانون انعزال العوامل على",a:["انفصال أليلي الصفة عند تكوين الأمشاج", "اتحاد جميع الأليلات في مشيج واحد", "اختفاء الجينات", "عدم انتقال الصفات"],c:0,e:"الجواب الصحيح: انفصال أليلي الصفة عند تكوين الأمشاج"},
+  {ch:"الفصل الخامس · الوراثة",q:"عند تزاوج فردين هجينين Aa × Aa تكون النسبة المظهرية في السيادة التامة",a:["3 : 1", "1 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1"],c:0,e:"الجواب الصحيح: 3 : 1"},
+  {ch:"الفصل الخامس · الوراثة",q:"النسبة الوراثية الناتجة من Aa × Aa هي",a:["1AA : 2Aa : 1aa", "3AA : 1aa", "1Aa : 1aa", "كلها Aa"],c:0,e:"الجواب الصحيح: 1AA : 2Aa : 1aa"},
+  {ch:"الفصل الخامس · الوراثة",q:"في السيادة التامة يظهر في الهجين",a:["أثر الأليل السائد فقط", "أثر الأليل المتنحي فقط", "الصفاتان معاً دائماً", "صفة وسطية"],c:0,e:"الجواب الصحيح: أثر الأليل السائد فقط"},
+  {ch:"الفصل الخامس · الوراثة",q:"السيادة غير التامة تؤدي إلى ظهور",a:["صفة وسطية في الفرد الهجين", "صفة أحد الأبوين فقط", "اختفاء الصفة", "صفة جديدة غير وراثية"],c:0,e:"الجواب الصحيح: صفة وسطية في الفرد الهجين"},
+  {ch:"الفصل الخامس · الوراثة",q:"مثال السيادة غير التامة في الملزمة",a:["لون أزهار حنك السبع", "فصائل الدم ABO", "لون عيون الإنسان", "عامل Rh"],c:0,e:"الجواب الصحيح: لون أزهار حنك السبع"},
+  {ch:"الفصل الخامس · الوراثة",q:"عند تزاوج أحمر RR مع أبيض R′R′ في السيادة غير التامة يكون الجيل الأول",a:["وردي الأزهار", "أحمر بالكامل", "أبيض بالكامل", "نصفه ميت"],c:0,e:"الجواب الصحيح: وردي الأزهار"},
+  {ch:"الفصل الخامس · الوراثة",q:"في السيادة المشتركة أو المساواة",a:["يظهر الأليلان معاً في الطراز المظهري", "يختفي الأليل السائد", "تظهر صفة وسطية", "لا ينتقل أي أليل"],c:0,e:"الجواب الصحيح: يظهر الأليلان معاً في الطراز المظهري"},
+  {ch:"الفصل الخامس · الوراثة",q:"مثال السيادة المشتركة عند الإنسان",a:["فصيلة الدم AB", "فصيلة الدم O فقط", "لون الشعر", "الطول"],c:0,e:"الجواب الصحيح: فصيلة الدم AB"},
+  {ch:"الفصل الخامس · الوراثة",q:"نظام فصائل الدم ABO يتحكم به",a:["ثلاثة أليلات متعددة", "أليلان فقط دون استثناء", "جينان قاتلان", "عامل بيئي"],c:0,e:"الجواب الصحيح: ثلاثة أليلات متعددة"},
+  {ch:"الفصل الخامس · الوراثة",q:"الأليلان IA وIB بالنسبة لبعضهما",a:["متساويا السيادة", "أحدهما متنحٍ تماماً", "كلاهما متنحٍ", "مرتبطان بالجنس"],c:0,e:"الجواب الصحيح: متساويا السيادة"},
+  {ch:"الفصل الخامس · الوراثة",q:"فصيلة الدم O يكون طرازها الوراثي",a:["ii", "IAIB", "IAi", "IBi"],c:0,e:"الجواب الصحيح: ii"},
+  {ch:"الفصل الخامس · الوراثة",q:"فصيلة الدم AB يكون طرازها الوراثي",a:["IAIB", "ii", "IAi", "IBi"],c:0,e:"الجواب الصحيح: IAIB"},
+  {ch:"الفصل الخامس · الوراثة",q:"الشخص ذو فصيلة الدم A قد يكون طرازه الوراثي",a:["IAIA أو IAi", "IBIB فقط", "ii فقط", "IAIB فقط"],c:0,e:"الجواب الصحيح: IAIA أو IAi"},
+  {ch:"الفصل الخامس · الوراثة",q:"الأليلات المميتة هي أليلات",a:["قد تسبب موت الفرد عند وجود تركيب وراثي معين", "تزيد سرعة النمو دائماً", "لا تنتقل للأبناء", "توجد في النباتات فقط"],c:0,e:"الجواب الصحيح: قد تسبب موت الفرد عند وجود تركيب وراثي معين"},
+  {ch:"الفصل الخامس · الوراثة",q:"في مثال فقر الدم المنجلي، الفرد HbA HbS يعد",a:["حاملاً للصفة", "سليماً تماماً دون أليل مرضي", "مصاباً متماثل الأليلات", "غير قادر على تكوين الدم"],c:0,e:"الجواب الصحيح: حاملاً للصفة"},
+  {ch:"الفصل الخامس · الوراثة",q:"الطراز HbS HbS في مثال فقر الدم المنجلي يرتبط بـ",a:["الإصابة الشديدة وقد تؤدي للوفاة", "حالة سليمة", "حمل الصفة فقط", "فصيلة الدم O"],c:0,e:"الجواب الصحيح: الإصابة الشديدة وقد تؤدي للوفاة"},
+  {ch:"الفصل الخامس · الوراثة",q:"الأليل المميت السائد في مثال الدجاج الزاحف",a:["C", "c", "H", "h"],c:0,e:"الجواب الصحيح: C"},
+  {ch:"الفصل الخامس · الوراثة",q:"في مثال الفئران الصفراء، الطراز YY",a:["مميت", "أصفر حي", "رمادي", "أبيض"],c:0,e:"الجواب الصحيح: مميت"},
+  {ch:"الفصل الخامس · الوراثة",q:"النفاذ الجيني يعني",a:["احتمالية ظهور الصفة المظهرية لدى من يحمل أليلها", "عدد الأليلات في الخلية", "سرعة انقسام الخلية", "انتقال الصفة بالبيئة"],c:0,e:"الجواب الصحيح: احتمالية ظهور الصفة المظهرية لدى من يحمل أليلها"},
+  {ch:"الفصل الخامس · الوراثة",q:"النفاذ التام يعني",a:["ظهور الصفة لدى جميع الأفراد ذوي الطراز الجيني المعني", "ظهورها لدى نصف الأفراد", "عدم ظهورها مطلقاً", "ظهورها في الذكور فقط"],c:0,e:"الجواب الصحيح: ظهور الصفة لدى جميع الأفراد ذوي الطراز الجيني المعني"},
+  {ch:"الفصل الخامس · الوراثة",q:"التعبيرية الوراثية تعني",a:["مدى اختلاف شدة أو درجة ظهور الصفة", "عدد الكروموسومات", "انفصال الأليلات", "نوع الانقسام الخلوي"],c:0,e:"الجواب الصحيح: مدى اختلاف شدة أو درجة ظهور الصفة"},
+  {ch:"الفصل الخامس · الوراثة",q:"قد تتأثر الصفة المظهرية بعوامل",a:["وراثية وبيئية معاً", "وراثية فقط في كل الحالات", "بيئية فقط دائماً", "عمر الأب فقط"],c:0,e:"الجواب الصحيح: وراثية وبيئية معاً"},
+  {ch:"الفصل الخامس · الوراثة",q:"مثال تأثير البيئة في صفة الأرنب حسب الملزمة",a:["لون الفراء يتأثر بدرجة الحرارة", "فصيلة الدم تتغير بالغذاء", "عدد الكروموسومات يتغير بالضوء", "لون الدم يتغير بالعمر"],c:0,e:"الجواب الصحيح: لون الفراء يتأثر بدرجة الحرارة"},
+  {ch:"الفصل الخامس · الوراثة",q:"التداخل الجيني هو",a:["تفاعل جينات متعددة لإظهار صفة واحدة", "عمل أليل واحد دون غيره", "انقسام الكروموسوم", "تضاعف DNA فقط"],c:0,e:"الجواب الصحيح: تفاعل جينات متعددة لإظهار صفة واحدة"},
+  {ch:"الفصل الخامس · الوراثة",q:"التداخل الجيني الذي يغيّر النسب المظهرية المتوقعة يسمى",a:["تداخلًا جينيًا يؤدي إلى تغير النسب", "انعزالاً تاماً", "سيادة غير تامة", "إخصاباً مزدوجاً"],c:0,e:"الجواب الصحيح: تداخلًا جينيًا يؤدي إلى تغير النسب"},
+  {ch:"الفصل الخامس · الوراثة",q:"في مثال لون ثمار القرع، اللون الأبيض يتحكم به الجين",a:["W", "Y", "R", "H"],c:0,e:"الجواب الصحيح: W"},
+  {ch:"الفصل الخامس · الوراثة",q:"في مثال القرع، الطراز wwyy يعطي ثماراً",a:["خضراء", "بيضاء", "صفراء", "حمراء"],c:0,e:"الجواب الصحيح: خضراء"},
+  {ch:"الفصل الخامس · الوراثة",q:"الوراثة متعددة الجينات تعني أن الصفة",a:["تتأثر بعدة جينات", "تتأثر بجين واحد دائماً", "لا تورث", "تحددها البيئة وحدها"],c:0,e:"الجواب الصحيح: تتأثر بعدة جينات"},
+  {ch:"الفصل الخامس · الوراثة",q:"من أمثلة الصفات متعددة الجينات",a:["لون الجلد وبعض الصفات الكمية", "فصيلة الدم فقط", "وجود الأليل المميت", "لون أزهار حنك السبع فقط"],c:0,e:"الجواب الصحيح: لون الجلد وبعض الصفات الكمية"},
+  {ch:"الفصل الخامس · الوراثة",q:"الصفة المرتبطة بالجنس تكون جيناتها محمولة على",a:["الكروموسومات الجنسية", "المايتوكوندريا فقط", "الريبوسومات", "الجدار الخلوي"],c:0,e:"الجواب الصحيح: الكروموسومات الجنسية"},
+  {ch:"الفصل الخامس · الوراثة",q:"الكروموسوم X يوجد",a:["في الذكر والأنثى", "في الذكر فقط", "في الأنثى فقط", "في الخلايا النباتية فقط"],c:0,e:"الجواب الصحيح: في الذكر والأنثى"},
+  {ch:"الفصل الخامس · الوراثة",q:"الذكر في الإنسان يورث كروموسوم X إلى",a:["بناته", "أبنائه الذكور فقط", "جميع أبنائه الذكور", "لا أحد"],c:0,e:"الجواب الصحيح: بناته"},
+  {ch:"الفصل الخامس · الوراثة",q:"الذكر في الإنسان يورث كروموسوم Y إلى",a:["أبنائه الذكور", "بناته فقط", "جميع البنات", "لا أحد"],c:0,e:"الجواب الصحيح: أبنائه الذكور"},
+  {ch:"الفصل الخامس · الوراثة",q:"الصفة المتنحية المرتبطة بالكروموسوم X تظهر في الذكر بسهولة أكبر لأنه",a:["يمتلك نسخة واحدة من X", "يمتلك نسختين من X", "لا يمتلك كروموسومات", "يمتلك نسختين من Y"],c:0,e:"الجواب الصحيح: يمتلك نسخة واحدة من X"},
+  {ch:"الفصل الخامس · الوراثة",q:"عمى الألوان مثال على صفة",a:["متنحية مرتبطة بالجنس", "سائدة جسمية دائماً", "بيئية مكتسبة", "متعددة الأليلات"],c:0,e:"الجواب الصحيح: متنحية مرتبطة بالجنس"},
+  {ch:"الفصل الخامس · الوراثة",q:"الهيموفيليا ترتبط غالباً بـ",a:["كروموسوم X", "كروموسوم Y فقط", "المايتوكوندريا", "الكروموسوم 21 حصراً"],c:0,e:"الجواب الصحيح: كروموسوم X"},
+  {ch:"الفصل الخامس · الوراثة",q:"الارتباط الجيني يعني",a:["وجود جينات على الكروموسوم نفسه تميل للانتقال معاً", "وجود الجينات في السيتوبلازم", "انفصال كل الجينات دائماً", "تضاعف الجين"],c:0,e:"الجواب الصحيح: وجود جينات على الكروموسوم نفسه تميل للانتقال معاً"},
+  {ch:"الفصل الخامس · الوراثة",q:"العبور الوراثي يحدث خلال",a:["الطور التمهيدي الأول من الانقسام المنصف", "الطور النهائي من الانقسام المتساوي", "الطور الاستوائي الثاني فقط", "بعد الإخصاب"],c:0,e:"الجواب الصحيح: الطور التمهيدي الأول من الانقسام المنصف"},
+  {ch:"الفصل الخامس · الوراثة",q:"يسهم العبور الوراثي في",a:["زيادة التنوع الوراثي", "تقليل عدد الجينات إلى النصف دائماً", "إيقاف الانقسام", "منع تكوين الأمشاج"],c:0,e:"الجواب الصحيح: زيادة التنوع الوراثي"},
+  {ch:"الفصل الخامس · الوراثة",q:"الجينات المرتبطة ارتباطاً تاماً",a:["لا يظهر بينها عبور وراثي مؤثر", "تنتقل مستقلة دائماً", "تقع على كروموسومات مختلفة", "لا تورث"],c:0,e:"الجواب الصحيح: لا يظهر بينها عبور وراثي مؤثر"},
+  {ch:"الفصل الخامس · الوراثة",q:"قانون التوزيع الحر ينطبق بصورة أوضح على جينات",a:["موجودة على كروموسومات مختلفة", "متجاورة جداً على الكروموسوم نفسه", "الأليل الواحد", "الكروموسوم Y فقط"],c:0,e:"الجواب الصحيح: موجودة على كروموسومات مختلفة"},
+  {ch:"الفصل الخامس · الوراثة",q:"الطراز الوراثي RR في مثال لون قرون الماشية يدل على",a:["قرون حمراء", "قرون بيضاء", "قرون غبراء", "انعدام القرون"],c:0,e:"الجواب الصحيح: قرون حمراء"},
+  {ch:"الفصل الخامس · الوراثة",q:"الطراز CW CW في مثال لون قرون الماشية يدل على",a:["قرون بيضاء", "قرون حمراء", "قرون غبراء", "قرون سوداء"],c:0,e:"الجواب الصحيح: قرون بيضاء"},
+  {ch:"الفصل الخامس · الوراثة",q:"الطراز CR CW في مثال لون قرون الماشية يدل على",a:["قرون غبراء", "قرون حمراء", "قرون بيضاء", "انعدام القرون"],c:0,e:"الجواب الصحيح: قرون غبراء"},
+  {ch:"الفصل الخامس · الوراثة",q:"في الوراثة، الأمشاج تحمل",a:["أليلاً واحداً من كل زوج جيني", "زوج الأليلات كاملاً لكل صفة", "كل كروموسومات الجسم", "نسختين من كل جين"],c:0,e:"الجواب الصحيح: أليلاً واحداً من كل زوج جيني"},
+  {ch:"الفصل الخامس · الوراثة",q:"ينتج التنوع الوراثي من",a:["الانعزال والتوزيع الحر والعبور والإخصاب العشوائي", "الانقسام المتساوي فقط", "النمو الخلوي", "التنفس الخلوي"],c:0,e:"الجواب الصحيح: الانعزال والتوزيع الحر والعبور والإخصاب العشوائي"},
+  {ch:"الفصل الخامس · الوراثة",q:"الجيل الأبوي يرمز له عادة بالرمز",a:["P", "F1", "G", "R"],c:0,e:"الجواب الصحيح: P"},
+  {ch:"الفصل الخامس · الوراثة",q:"الجيل الأول الناتج من التزاوج يرمز له",a:["F1", "P", "F2 فقط", "G1"],c:0,e:"الجواب الصحيح: F1"},
+  {ch:"الفصل الخامس · الوراثة",q:"عند تزاوج Aa × aa في السيادة التامة تكون النسبة المظهرية",a:["1 سائد : 1 متنحٍ", "3 سائد : 1 متنحٍ", "كلها سائدة", "كلها متنحية"],c:0,e:"الجواب الصحيح: 1 سائد : 1 متنحٍ"},
+  {ch:"الفصل الخامس · الوراثة",q:"مربع بانيت يستخدم في",a:["توقع الطرز الوراثية والمظهرية للنسل", "قياس سرعة التنفس", "تحديد عمر الخلية", "رسم الكروموسومات فقط"],c:0,e:"الجواب الصحيح: توقع الطرز الوراثية والمظهرية للنسل"},
+  {ch:"الفصل الخامس · الوراثة",q:"إذا كان الأبوان AaBb فإن عدد أنواع الأمشاج الممكنة عند التوزيع الحر",a:["أربعة", "اثنان", "واحد", "ثمانية"],c:0,e:"الجواب الصحيح: أربعة"},
+  {ch:"الفصل الخامس · الوراثة",q:"أي مما يأتي يمثل مشيجاً للفرد AaBb؟",a:["AB", "Aa", "Bb", "AABB"],c:0,e:"الجواب الصحيح: AB"},
+  {ch:"الفصل الخامس · الوراثة",q:"عند دراسة صفة وراثية يجب التمييز بين",a:["الطراز الوراثي والطراز المظهري", "النمو والتغذية فقط", "الخلية والنسيج فقط", "التنفس والهضم"],c:0,e:"الجواب الصحيح: الطراز الوراثي والطراز المظهري"},
+  {ch:"الفصل الخامس · الوراثة",q:"الصفة التي لا تظهر في الفرد الهجين عند السيادة التامة تسمى",a:["متنحية", "سائدة", "مشتركة السيادة", "كمية"],c:0,e:"الجواب الصحيح: متنحية"}
+];
+const CH_NAMES = {1:"الفصل الأول · الخلية",2:"الفصل الثاني · الأنسجة",3:"الفصل الثالث · التكاثر",4:"الفصل الرابع · التكوين الجنيني",5:"الفصل الخامس · الوراثة"};
+let selectedChapters = [1];
+let quiz = [], index = 0, score = 0, correct = 0, streak = 0, bestStreak = 0;
+let seconds = 60, questionTimeLimit = 60, timerId = null, locked = false, paused = false;
+let isPracticeMode = false, isAiQuizMode = false, wrongItems = [], lastAnsweredContext = null;
+let soundOn = localStorage.getItem(STORAGE_SOUND_KEY) !== "false", audioCtx = null;
+
+let isRoomMode = false, roomChannel = null, roomCode = "", isHost = false;
+let roomSettings = { chapters: "1", count: 10, seconds: 60 };
+let myInstanceId = "", matchStartTime = 0, myElapsedMs = 0, finishedBroadcastMap = {};
+
+// الصوتيات
+function playTone(type) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === "good") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.08);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === "bad") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(240, now); osc.frequency.setValueAtTime(175, now + 0.1);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.29);
+    } else if (type === "win") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.09, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.26);
+      });
+    }
+  } catch {}
+}
+function updateSoundBtn() { $("soundToggle").textContent = soundOn ? "🔊 الصوت" : "🔇 مكتوم"; }
+$("soundToggle").onclick = () => {
+  soundOn = !soundOn; localStorage.setItem(STORAGE_SOUND_KEY, String(soundOn));
+  updateSoundBtn(); if (soundOn) playTone("good");
+};
+updateSoundBtn();
+
+// نظام اليوزرنيم الفريد والمصادقة
+function normalizeUsername(val = "") { return val.trim().replace(/^@+/, "").toLowerCase(); }
+function isValidUsername(u) { return /^[a-z0-9_]{3,19}$/.test(u); }
+function getLocalUsernamesMap() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_USERNAMES_KEY) || "{}"); } catch { return {}; }
+}
+function reserveLocalUsername(username, userId) {
+  const map = getLocalUsernamesMap();
+  Object.keys(map).forEach(k => { if (map[k] === userId) delete map[k]; });
+  map[username] = userId;
+  localStorage.setItem(STORAGE_USERNAMES_KEY, JSON.stringify(map));
+}
+async function checkUsernameAvailability(rawVal, excludeUserId = null) {
+  const u = normalizeUsername(rawVal);
+  if (!u) return { ok: false, username: "", msg: "اكتب اليوزرنيم المطلوب." };
+  if (!isValidUsername(u)) return { ok: false, username: u, msg: "استخدم 3–19 حرفاً إنكليزياً صغيراً أو أرقاماً أو (_) فقط." };
+  const localMap = getLocalUsernamesMap();
+  if (localMap[u] && localMap[u] !== excludeUserId) return { ok: false, username: u, msg: `✕ اليوزرنيم @${u} مستخدم مسبقاً، اختر غيره.` };
+  try {
+    const rows = await api(`profiles?select=id,username&username=eq.${encodeURIComponent(u)}`);
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].id !== excludeUserId) return { ok: false, username: u, msg: `✕ اليوزرنيم @${u} محجوز لمستخدم آخر.` };
+    return { ok: true, username: u, msg: `✓ اليوزرنيم @${u} متاح.` };
+  } catch {
+    return { ok: true, username: u, msg: `✓ الصيغة صحيحة (@${u}).` };
+  }
+}
+function bindUsernameChecker(inputId, statusId, getExcludeId = () => null) {
+  let debounce = null;
+  $(inputId).addEventListener("input", () => {
+    const raw = $(inputId).value, status = $(statusId), cleaned = normalizeUsername(raw);
+    if (raw.startsWith("@")) $(inputId).value = cleaned;
+    clearTimeout(debounce);
+    if (!cleaned) { status.className = "username-status"; status.textContent = "3–19 حرفاً إنكليزياً صغيراً أو رقماً أو (_) ولا يتكرر لأي مستخدم آخر."; return; }
+    if (!isValidUsername(cleaned)) { status.className = "username-status bad"; status.textContent = "استخدم 3–19 حرفاً إنكليزياً صغيراً أو أرقاماً أو (_) فقط."; return; }
+    status.className = "username-status checking"; status.textContent = "جارٍ التحقق من توفر اليوزرنيم...";
+    debounce = setTimeout(async () => {
+      const res = await checkUsernameAvailability(cleaned, getExcludeId());
+      if (normalizeUsername($(inputId).value) !== cleaned) return;
+      status.className = "username-status " + (res.ok ? "ok" : "bad"); status.textContent = res.msg;
+    }, 350);
+  });
+}
+async function upsertProfileRow(userId, username, displayName, token) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token || SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ id: userId, username, display_name: displayName })
+    });
+    if (!res.ok) {
+      const txt = (await res.text()).toLowerCase();
+      if (res.status === 409 || txt.includes("duplicate") || txt.includes("unique")) throw new Error("هذا اليوزرنيم محجوز لمستخدم آخر، اختر يوزرنيم مختلف.");
+      if (res.status === 404 || txt.includes("pgrst205")) return;
+      throw new Error("تعذّر حفظ اليوزرنيم، حاول مرة ثانية.");
+    }
+  } catch (err) { if (err.message.includes("محجوز") || err.message.includes("تعذّر")) throw err; }
+}
+function translateAuthError(msg = "") {
+  const m = msg.toLowerCase();
+  if (m.includes("invalid login credentials")) return "بيانات الدخول أو كلمة المرور غير صحيحة.";
+  if (m.includes("user already registered") || m.includes("already been registered")) return "هذا البريد الإلكتروني مسجل مسبقاً، سجّل الدخول مباشرة.";
+  if (m.includes("email not confirmed")) return "يرجى تأكيد بريدك الإلكتروني أولاً عبر الرابط المرسل إليك، ثم حاول الدخول.";
+  if (m.includes("password should be at least")) return "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+  if (m.includes("unable to validate email") || m.includes("invalid email")) return "صيغة البريد الإلكتروني غير صحيحة.";
+  if (m.includes("rate limit") || m.includes("too many requests")) return "محاولات كثيرة متتالية، انتظر دقيقة وحاول مرة ثانية.";
+  if (m.includes("failed to fetch") || m.includes("network")) return "تعذّر الاتصال بالخادم، تأكد من اتصال الإنترنت.";
+  return msg || "حدث خطأ غير متوقع، حاول مرة أخرى.";
+}
+async function authFetch(path, options = {}, accessToken = null) {
+  const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, { ...options, headers });
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok) throw new Error(translateAuthError(data?.msg || data?.error_description || data?.message || `HTTP ${res.status}`));
+  return data;
+}
+function saveSession(newSession) {
+  session = newSession; currentUser = newSession?.user || null;
+  if (newSession) localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(newSession));
+  else localStorage.removeItem(STORAGE_SESSION_KEY);
+}
+function setAlert(id, message = "", type = "error") {
+  const box = $(id);
+  if (!message) { box.className = "auth-alert"; box.textContent = ""; return; }
+  box.className = `auth-alert show ${type}`; box.textContent = message;
+}
+function switchAuthTab(mode) {
+  const isLogin = mode === "login";
+  $("tabLogin").classList.toggle("active", isLogin); $("tabRegister").classList.toggle("active", !isLogin);
+  $("tabLogin").setAttribute("aria-selected", String(isLogin)); $("tabRegister").setAttribute("aria-selected", String(!isLogin));
+  $("loginForm").classList.toggle("hidden", !isLogin); $("registerForm").classList.toggle("hidden", isLogin);
+  setAlert("authAlert", "");
+}
+function updateUserUI() {
+  if (!currentUser) return;
+  const metaName = currentUser.user_metadata?.player_name?.trim(), metaUser = normalizeUsername(currentUser.user_metadata?.username || "");
+  playerUsername = metaUser;
+  playerName = metaName || metaUser || (currentUser.email ? currentUser.email.split("@")[0].slice(0, 20) : "طالب");
+  $("userDisplayName").textContent = playerName;
+  $("userHandleBadge").textContent = playerUsername ? `@${playerUsername}` : "";
+  $("userHandleBadge").classList.toggle("hidden", !playerUsername);
+  $("userEmailText").textContent = currentUser.email || "";
+  $("userAvatar").textContent = playerName.charAt(0).toUpperCase();
+}
+async function enterApp() {
+  let u = normalizeUsername(currentUser?.user_metadata?.username || "");
+  if (!u) {
+    try {
+      const rows = await api(`profiles?select=username,display_name&id=eq.${currentUser.id}`);
+      if (rows?.[0]?.username) {
+        u = rows[0].username;
+        currentUser.user_metadata = { ...(currentUser.user_metadata || {}), username: u };
+        saveSession({ ...session, user: currentUser });
+      }
+    } catch {}
+  }
+  if (!u || !isValidUsername(u)) { screen("setupUsername"); return; }
+  reserveLocalUsername(u, currentUser.id);
+  updateUserUI(); updateHomeQuizInfo(); screen("home"); loadBoard();
+  const inviteRoom = new URLSearchParams(location.search).get("room");
+  if (inviteRoom) $("joinRoomCode").value = inviteRoom.trim().toUpperCase().slice(0, 6);
+}
+async function restoreSession() {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || "null"); } catch {}
+  if (!stored || !stored.access_token) { screen("auth"); return; }
+  try {
+    const user = await authFetch("user", { method: "GET" }, stored.access_token);
+    saveSession({ ...stored, user }); await enterApp();
+  } catch {
+    if (stored.refresh_token) {
+      try {
+        const refreshed = await authFetch("token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: stored.refresh_token }) });
+        saveSession(refreshed); await enterApp(); return;
+      } catch {}
+    }
+    saveSession(null); screen("auth");
+  }
+}
+bindUsernameChecker("regUsername", "regUsernameStatus", () => null);
+bindUsernameChecker("setupUsernameInput", "setupUsernameStatus", () => currentUser?.id);
+bindUsernameChecker("newUsernameInput", "editUsernameStatus", () => currentUser?.id);
+$("tabLogin").onclick = () => switchAuthTab("login");
+$("tabRegister").onclick = () => switchAuthTab("register");
+document.querySelectorAll(".toggle-pass").forEach(btn => {
+  btn.onclick = () => {
+    const input = $(btn.dataset.target), show = input.type === "password";
+    input.type = show ? "text" : "password"; btn.textContent = show ? "🙈" : "👁️";
+  };
+});
+async function resolveLoginEmail(identifier) {
+  const clean = identifier.trim();
+  if (clean.includes("@") && clean.includes(".")) return clean;
+  const uname = normalizeUsername(clean);
+  if (!isValidUsername(uname)) throw new Error("أدخل بريداً إلكترونياً صحيحاً أو يوزرنيم صحيحاً.");
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_email_by_username`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_username: uname })
+    });
+    if (!res.ok) throw new Error("سجّل الدخول بالبريد الإلكتروني أو فعّل جدول اليوزرنيم في Supabase.");
+    const email = await res.json();
+    if (!email) throw new Error(`لم يتم العثور على حساب باليوزرنيم @${uname}`);
+    return email;
+  } catch (e) { throw new Error(e.message || "تعذّر البحث عن اليوزرنيم، جرّب الدخول بالبريد الإلكتروني."); }
+}
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); setAlert("authAlert", "");
+  const identifier = $("loginIdentifier").value.trim(), password = $("loginPassword").value;
+  if (!identifier) { setAlert("authAlert", "أدخل البريد الإلكتروني أو اليوزرنيم."); return; }
+  if (password.length < 6) { setAlert("authAlert", "كلمة المرور يجب أن لا تقل عن 6 أحرف."); return; }
+  const btn = $("loginSubmit"); btn.disabled = true; btn.textContent = "جارٍ تسجيل الدخول...";
+  try {
+    const email = await resolveLoginEmail(identifier);
+    const data = await authFetch("token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
+    saveSession(data); $("loginForm").reset(); await enterApp();
+  } catch (err) { setAlert("authAlert", err.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "دخول إلى التحدّي ←"; }
+};
+$("registerForm").onsubmit = async e => {
+  e.preventDefault(); setAlert("authAlert", "");
+  const name = $("regName").value.trim(), rawUname = $("regUsername").value, email = $("regEmail").value.trim();
+  const password = $("regPassword").value, confirm = $("regPasswordConfirm").value;
+  if (name.length < 2 || name.length > 20) { setAlert("authAlert", "اكتب اسماً ظاهراً من حرفين إلى 20 حرفاً."); return; }
+  const check = await checkUsernameAvailability(rawUname, null);
+  if (!check.ok) { setAlert("authAlert", check.msg); $("regUsername").focus(); return; }
+  if (!email || !email.includes("@")) { setAlert("authAlert", "اكتب بريداً إلكترونياً صحيحاً."); return; }
+  if (password.length < 6) { setAlert("authAlert", "كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل."); return; }
+  if (password !== confirm) { setAlert("authAlert", "كلمتا المرور غير متطابقتين."); return; }
+  const btn = $("registerSubmit"); btn.disabled = true; btn.textContent = "جارٍ إنشاء الحساب...";
+  try {
+    const data = await authFetch("signup", { method: "POST", body: JSON.stringify({ email, password, data: { player_name: name, username: check.username } }) });
+    const accessToken = data?.access_token || data?.session?.access_token;
+    const refreshToken = data?.refresh_token || data?.session?.refresh_token;
+    const userObj = data?.user || (data?.id ? data : null);
+    if (accessToken && userObj) {
+      await upsertProfileRow(userObj.id, check.username, name, accessToken);
+      reserveLocalUsername(check.username, userObj.id);
+      saveSession({ access_token: accessToken, refresh_token: refreshToken, user: userObj });
+      $("registerForm").reset(); await enterApp();
+    } else {
+      reserveLocalUsername(check.username, userObj?.id || check.username);
+      $("registerForm").reset(); switchAuthTab("login"); $("loginIdentifier").value = email;
+      setAlert("authAlert", "تم إنشاء حسابك! تفقد بريدك الإلكتروني لتأكيد الحساب عبر الرابط، ثم سجّل الدخول.", "success");
+    }
+  } catch (err) { setAlert("authAlert", err.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "إنشاء الحساب والدخول ←"; }
+};
+$("setupUsernameForm").onsubmit = async e => {
+  e.preventDefault(); setAlert("setupAlert", "");
+  const check = await checkUsernameAvailability($("setupUsernameInput").value, currentUser?.id);
+  if (!check.ok) { setAlert("setupAlert", check.msg); return; }
+  const btn = $("setupSubmit"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+  try {
+    const dispName = currentUser.user_metadata?.player_name?.trim() || currentUser.email.split("@")[0].slice(0, 20);
+    await upsertProfileRow(currentUser.id, check.username, dispName, session.access_token);
+    const updatedUser = await authFetch("user", { method: "PUT", body: JSON.stringify({ data: { player_name: dispName, username: check.username } }) }, session.access_token);
+    reserveLocalUsername(check.username, currentUser.id);
+    saveSession({ ...session, user: updatedUser }); await enterApp();
+  } catch (err) { setAlert("setupAlert", err.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "حفظ اليوزرنيم والمتابعة ←"; }
+};
+$("logoutBtn").onclick = async () => {
+  clearInterval(timerId); await leaveRoom(false);
+  const token = session?.access_token; saveSession(null); playerName = ""; playerUsername = "";
+  $("editProfileBox").classList.add("hidden"); screen("auth");
+  setAlert("authAlert", "تم تسجيل الخروج بنجاح.", "success");
+  if (token) { try { await authFetch("logout", { method: "POST" }, token); } catch {} }
+};
+$("toggleEditProfile").onclick = () => {
+  setAlert("editProfileAlert", ""); $("newDisplayName").value = playerName;
+  $("newUsernameInput").value = playerUsername; $("editUsernameStatus").textContent = "";
+  $("editProfileBox").classList.toggle("hidden");
+};
+$("cancelProfileBtn").onclick = () => $("editProfileBox").classList.add("hidden");
+$("saveProfileBtn").onclick = async () => {
+  setAlert("editProfileAlert", "");
+  const newName = $("newDisplayName").value.trim();
+  if (newName.length < 2 || newName.length > 20) { setAlert("editProfileAlert", "الاسم الظاهر يجب أن يكون بين حرفين و20 حرفاً."); return; }
+  const check = await checkUsernameAvailability($("newUsernameInput").value, currentUser?.id);
+  if (!check.ok) { setAlert("editProfileAlert", check.msg); return; }
+  const btn = $("saveProfileBtn"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+  try {
+    await upsertProfileRow(currentUser.id, check.username, newName, session.access_token);
+    const updatedUser = await authFetch("user", { method: "PUT", body: JSON.stringify({ data: { player_name: newName, username: check.username } }) }, session.access_token);
+    reserveLocalUsername(check.username, currentUser.id);
+    saveSession({ ...session, user: updatedUser }); updateUserUI();
+    $("editProfileBox").classList.add("hidden"); loadBoard();
+  } catch (err) { setAlert("editProfileAlert", err.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "حفظ التعديلات"; }
+};
+
+// اختيار الفصول وبناء الأسئلة
+function getChapterLabel(chaptersArr) {
+  if (chaptersArr.length === 5) return "كل الفصول";
+  if (chaptersArr.length === 1) return CH_NAMES[chaptersArr[0]];
+  return "الفصول " + chaptersArr.join(" و ");
+}
+function buildQuizFromChapters(chaptersArr, customCount = null) {
+  let pool = [];
+  [bankCh1, bankCh2, bankCh3, bankCh4, bankCh5].forEach((bank, i) => { if (chaptersArr.includes(i + 1)) pool = pool.concat(bank); });
+  const mixed = shuffle(pool);
+  const targetCount = customCount !== null ? Math.min(customCount, mixed.length) : 30;
+  // الأسئلة الأقل ظهوراً تجي أولاً حتى تتغطى المادة كلها
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem("aynak_seen") || "{}"); } catch {}
+  const picked = mixed.sort((x, y) => (seen[x.q] || 0) - (seen[y.q] || 0)).slice(0, targetCount);
+  picked.forEach(x => seen[x.q] = (seen[x.q] || 0) + 1);
+  try { localStorage.setItem("aynak_seen", JSON.stringify(seen)); } catch {}
+  return shuffle(picked).map(prepareQuestion);
+}
+function updateHomeQuizInfo() {
+  const both = selectedChapters.length > 1, qCount = 30;
+  $("chBtn1").classList.toggle("active", selectedChapters.includes(1));
+  [2, 3, 4, 5].forEach(n => $("chBtn" + n).classList.toggle("active", selectedChapters.includes(n)));
+  $("homeCountInfo").textContent = both ? "30 سؤالاً (من الفصول المختارة)" : "30 سؤالاً";
+  $("homePointsInfo").textContent = `${qCount * 10} نقطة`;
+  $("topChapterChip").textContent = "📚 " + getChapterLabel(selectedChapters);
+  $("chaptersHint").textContent = both ? "تم اختيار أكثر من فصل: 30 سؤالاً بكل لعبة" : "يمكنك اختيار فصل واحد أو أكثر";
+}
+function toggleChapter(chNum) {
+  if (selectedChapters.includes(chNum)) {
+    if (selectedChapters.length === 1) return;
+    selectedChapters = selectedChapters.filter(x => x !== chNum);
+  } else {
+    selectedChapters = [...selectedChapters, chNum].sort((a, b) => a - b);
+  }
+  updateHomeQuizInfo();
+}
+$("chBtn1").onclick = () => toggleChapter(1);
+[2, 3, 4, 5].forEach(n => $("chBtn" + n).onclick = () => toggleChapter(n));
+
+
+// الغرف الخاصة (Multiplayer)
+function generateRoomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let code = "";
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+function getPresencePlayers() {
+  if (!roomChannel) return [];
+  const list = [];
+  Object.values(roomChannel.presenceState()).forEach(entries => { if (Array.isArray(entries) && entries.length) list.push(entries[entries.length - 1]); });
+  return list.map(p => (finishedBroadcastMap[p.instanceId] ? { ...p, ...finishedBroadcastMap[p.instanceId] } : p));
+}
+function formatDuration(ms) {
+  const totalSec = Math.max(1, Math.round((ms || 0) / 1000)), m = Math.floor(totalSec / 60), s = totalSec % 60;
+  return m > 0 ? `${m}د ${s}ث` : `${s}ث`;
+}
+function parseChaptersStr(str) { return String(str || "1").split(",").map(Number).filter(n => n >= 1 && n <= 5); }
+function renderRoomLobby() {
+  const players = getPresencePlayers().sort((a, b) => Number(b.isHost) - Number(a.isHost));
+  $("lobbyCount").textContent = `${players.length} ${players.length === 1 ? "لاعب" : "لاعبين"}`;
+  const list = $("lobbyPlayers"); list.innerHTML = "";
+  players.forEach(p => {
+    const row = document.createElement("div"); row.className = "lobby-player" + (p.instanceId === myInstanceId ? " me" : "");
+    const info = document.createElement("div"); info.className = "lobby-player-info";
+    const dot = document.createElement("span"); dot.className = "lobby-dot";
+    const nameEl = document.createElement("strong"); nameEl.textContent = p.name + (p.instanceId === myInstanceId ? " (أنت)" : "");
+    info.append(dot, nameEl);
+    if (p.username) { const hEl = document.createElement("span"); hEl.className = "lobby-handle"; hEl.textContent = `@${p.username}`; info.appendChild(hEl); }
+    const badge = document.createElement("span"); badge.className = "lobby-badge" + (p.isHost ? " host" : ""); badge.textContent = p.isHost ? "👑 المضيف" : "جاهز";
+    row.append(info, badge); list.appendChild(row);
+  });
+  if (isHost) {
+    $("startRoomMatchBtn").disabled = false;
+    $("startRoomMatchBtn").textContent = players.length < 2 ? "🚀 ابدأ المباراة (أنت وحدك الآن)" : `🚀 ابدأ المباراة (${players.length} لاعبين)`;
+  } else {
+    $("startRoomMatchBtn").disabled = true; $("startRoomMatchBtn").textContent = "⏳ بانتظار المضيف لبدء المباراة...";
+  }
+}
+function renderLiveRoomBoard() {
+  if (!isRoomMode || !roomChannel) return;
+  const players = getPresencePlayers().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0) || (a.elapsedMs || 9999999) - (b.elapsedMs || 9999999));
+  const list = $("roomLiveList"); list.innerHTML = "";
+  players.forEach((p, idx) => {
+    const row = document.createElement("div"); row.className = "room-live-row" + (p.instanceId === myInstanceId ? " me" : "");
+    const rank = document.createElement("span"); rank.className = "room-live-rank"; rank.textContent = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : String(idx + 1);
+    const name = document.createElement("span"); name.className = "room-live-name"; name.textContent = (p.username ? `@${p.username}` : p.name) + (p.instanceId === myInstanceId ? " (أنت)" : "");
+    const prog = document.createElement("span"); prog.className = "room-live-prog"; const totalQ = p.totalQ || quiz.length || roomSettings.count; prog.textContent = p.finished ? "✓ أنهى" : `${p.qIndex || 0}/${totalQ}`;
+    const pts = document.createElement("span"); pts.className = "room-live-pts"; pts.textContent = `${p.score || 0} ن`;
+    row.append(rank, name, prog, pts); list.appendChild(row);
+  });
+}
+function renderRoomResults() {
+  if (!isRoomMode || currentScreen !== "result") return;
+  const players = getPresencePlayers().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0) || (a.elapsedMs || 9999999) - (b.elapsedMs || 9999999));
+  const unfinished = players.filter(p => !p.finished).length;
+  $("roomResultStatus").textContent = unfinished > 0 ? `⏳ بانتظار إنهاء ${unfinished} لاعب لبقية الأسئلة... (يتحدث تلقائياً)` : `✅ أنهى جميع اللاعبين (${players.length}) المباراة!`;
+  const list = $("roomResultList"); list.innerHTML = "";
+  players.forEach((p, idx) => {
+    const row = document.createElement("div"); row.className = "leader-row" + (p.instanceId === myInstanceId ? " me" : "");
+    const rank = document.createElement("div"); rank.className = "leader-rank"; rank.textContent = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : String(idx + 1);
+    const info = document.createElement("div");
+    const n = document.createElement("div"); n.className = "leader-name"; n.textContent = p.name + (p.username ? ` (@${p.username})` : "") + (p.instanceId === myInstanceId ? " — أنت" : "");
+    const d = document.createElement("div"); d.className = "leader-detail"; const totalQ = p.totalQ || quiz.length;
+    d.textContent = p.finished ? `${p.correct || 0}/${totalQ} صح · الوقت: ${formatDuration(p.elapsedMs)}` : `لا زال يلعب (${p.qIndex || 0}/${totalQ})...`;
+    info.append(n, d);
+    const sc = document.createElement("div"); sc.className = "leader-score"; sc.textContent = `${p.score || 0} نقطة`;
+    row.append(rank, info, sc); list.appendChild(row);
+  });
+}
+async function trackMyRoomState(overrides = {}) {
+  if (!roomChannel) return;
+  try { await roomChannel.track({ instanceId: myInstanceId, userId: currentUser?.id || "", name: playerName, username: playerUsername, isHost, status: "waiting", score, correct, qIndex: index, totalQ: roomSettings.count, elapsedMs: myElapsedMs, finished: false, ...overrides }); } catch {}
+}
+function updateGuestSettingsBanner() {
+  $("guestSettingsText").textContent = `${getChapterLabel(parseChaptersStr(roomSettings.chapters))} · ${roomSettings.count} سؤالاً · ${roomSettings.seconds} ثانية`;
+}
+function attachRoomListeners(channel) {
+  channel.on("presence", { event: "sync" }, () => {
+    const players = getPresencePlayers(), hostStillHere = players.some(p => p.isHost);
+    if (currentScreen === "lobby") {
+      if (!isHost && players.length > 0 && !hostStillHere) { leaveRoom(true, "غادر المضيف الغرفة."); return; }
+      renderRoomLobby();
+    } else if (currentScreen === "game" && isRoomMode) renderLiveRoomBoard();
+    else if (currentScreen === "result" && isRoomMode) renderRoomResults();
+  });
+  channel.on("broadcast", { event: "room_settings" }, ({ payload }) => {
+    if (isHost || !payload) return;
+    roomSettings = { chapters: payload.chapters || "1", count: Number(payload.count) || 10, seconds: Number(payload.seconds) || 60 };
+    updateGuestSettingsBanner();
+  });
+  channel.on("broadcast", { event: "start_match" }, ({ payload }) => {
+    if (!payload || !Array.isArray(payload.quiz)) return;
+    finishedBroadcastMap = {}; roomSettings.count = payload.quiz.length; roomSettings.seconds = Number(payload.seconds) || 60;
+    launchRoomMatch(payload.quiz, roomSettings.seconds);
+  });
+  channel.on("broadcast", { event: "player_finished" }, ({ payload }) => {
+    if (!payload || !payload.instanceId) return;
+    finishedBroadcastMap[payload.instanceId] = payload;
+    if (currentScreen === "game" && isRoomMode) renderLiveRoomBoard();
+    if (currentScreen === "result" && isRoomMode) renderRoomResults();
+  });
+  channel.on("broadcast", { event: "return_to_lobby" }, async () => {
+    if (isHost) return;
+    clearInterval(timerId); finishedBroadcastMap = {}; score = 0; correct = 0; index = 0; myElapsedMs = 0;
+    await trackMyRoomState({ status: "waiting", score: 0, correct: 0, qIndex: 0, finished: false, elapsedMs: 0 });
+    openLobbyScreen();
+  });
+}
+function updateRoomHostSelects() {
+  const isBoth = $("roomChaptersSelect").value === "1,2";
+  $("room40Opt").disabled = true;
+  if (!isBoth && $("roomQCount").value === "40") $("roomQCount").value = "30";
+}
+function openLobbyScreen() {
+  $("lobbyCode").textContent = roomCode;
+  $("lobbyTitle").textContent = isHost ? "غرفتك الخاصة جاهزة" : "انضممت للغرفة بنجاح";
+  $("lobbySubtitle").textContent = isHost ? "شارك الكود مع أصدقائك، اضبط الإعدادات، واضغط ابدأ المباراة عندما يجهز الجميع." : "أنت الآن داخل الغرفة. انتظر المضيف ليبدأ المباراة.";
+  $("roomSettingsHost").classList.toggle("hidden", !isHost); $("roomSettingsGuest").classList.toggle("hidden", isHost);
+  updateRoomHostSelects(); updateGuestSettingsBanner(); screen("lobby"); renderRoomLobby();
+}
+async function createPrivateRoom() {
+  if (!sbClient) { setAlert("roomAlert", "تعذّر تحميل مكتبة الاتصال المباشر، حدّث الصفحة وحاول مرة ثانية."); return; }
+  setAlert("roomAlert", ""); await leaveRoom(false);
+  const btn = $("createRoomBtn"); btn.disabled = true; btn.textContent = "جارٍ إنشاء الغرفة...";
+  try {
+    isHost = true; isRoomMode = true; roomCode = generateRoomCode();
+    myInstanceId = `${currentUser.id}_${Math.random().toString(36).slice(2, 7)}`;
+    const val = selectedChapters.join(",");
+  if (![...$("roomChaptersSelect").options].some(o => o.value === val)) $("roomChaptersSelect").add(new Option(getChapterLabel(selectedChapters), val));
+  $("roomChaptersSelect").value = val; updateRoomHostSelects();
+    roomSettings = { chapters: $("roomChaptersSelect").value, count: Number($("roomQCount").value) || 10, seconds: Number($("roomQTime").value) || 60 };
+    finishedBroadcastMap = {};
+    const channel = sbClient.channel(`aynak_room_${roomCode}`, { config: { broadcast: { self: false }, presence: { key: myInstanceId } } });
+    roomChannel = channel; attachRoomListeners(channel);
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("انتهت مهلة الاتصال بالغرفة، تأكد من الإنترنت.")), 8000);
+      channel.subscribe(async status => {
+        if (status === "SUBSCRIBED") { clearTimeout(timeout); await trackMyRoomState({ status: "waiting", totalQ: roomSettings.count }); resolve(); }
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { clearTimeout(timeout); reject(new Error("تعذّر الاتصال بخدمة الغرف المباشرة.")); }
+      });
+    });
+    openLobbyScreen();
+  } catch (err) { await leaveRoom(false); setAlert("roomAlert", err.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "🏠 إنشاء غرفة خاصة"; }
+}
+async function joinPrivateRoom() {
+  if (!sbClient) { setAlert("roomAlert", "تعذّر تحميل مكتبة الاتصال المباشر، حدّث الصفحة وحاول مرة ثانية."); return; }
+  const code = $("joinRoomCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 6) { setAlert("roomAlert", "اكتب كود الغرفة الصحيح (6 رموز/أرقام)."); $("joinRoomCode").focus(); return; }
+  setAlert("roomAlert", ""); await leaveRoom(false);
+  const btn = $("joinRoomBtn"); btn.disabled = true; btn.textContent = "جارٍ التحقق...";
+  try {
+    isHost = false; isRoomMode = true; roomCode = code;
+    myInstanceId = `${currentUser.id}_${Math.random().toString(36).slice(2, 7)}`; finishedBroadcastMap = {};
+    const channel = sbClient.channel(`aynak_room_${roomCode}`, { config: { broadcast: { self: false }, presence: { key: myInstanceId } } });
+    roomChannel = channel; attachRoomListeners(channel);
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("انتهت مهلة الاتصال بالخادم.")), 8000);
+      channel.subscribe(status => {
+        if (status === "SUBSCRIBED") { clearTimeout(timeout); resolve(); }
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { clearTimeout(timeout); reject(new Error("تعذّر الانضمام للغرفة، تأكد من اتصال الإنترنت.")); }
+      });
+    });
+    let hostPlayer = null;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      hostPlayer = getPresencePlayers().find(p => p.isHost);
+      if (hostPlayer) break; await new Promise(r => setTimeout(r, 250));
+    }
+    if (!hostPlayer) throw new Error("لا توجد غرفة نشطة بهذا الكود. تأكد من الكود أو اطلب من صديقك فتح الغرفة أولاً.");
+    if (hostPlayer.status === "playing") throw new Error("المباراة في هذه الغرفة قد بدأت بالفعل.");
+    roomSettings = { chapters: "1", count: Number(hostPlayer.totalQ) || 10, seconds: 60 };
+    await trackMyRoomState({ status: "waiting", totalQ: roomSettings.count }); openLobbyScreen();
+  } catch (err) { await leaveRoom(false); setAlert("roomAlert", err.message, "error"); }
+  finally { btn.disabled = false; btn.textContent = "انضمام ←"; }
+}
+async function leaveRoom(goHome = true, message = "") {
+  if (roomChannel && sbClient) { try { await roomChannel.untrack(); } catch {} try { await sbClient.removeChannel(roomChannel); } catch {} }
+  roomChannel = null; isRoomMode = false; isHost = false; roomCode = ""; finishedBroadcastMap = {};
+  if (goHome) { clearInterval(timerId); screen("home"); if (message) setAlert("roomAlert", message, "error"); }
+}
+function launchRoomMatch(sharedQuiz, secPerQ) {
+  clearInterval(timerId); isPracticeMode = false; isAiQuizMode = false; isRoomMode = true;
+  quiz = sharedQuiz; questionTimeLimit = secPerQ; index = 0; score = 0; correct = 0; streak = 0; bestStreak = 0; wrongItems = [];
+  myElapsedMs = 0; matchStartTime = Date.now();
+  $("practiceBadge").classList.add("hidden"); 
+  $("multiBadge").classList.remove("hidden"); $("roomLiveBoard").classList.remove("hidden");
+  $("roomLiveCodeBadge").textContent = `كود: ${roomCode}`; $("pause").classList.add("hidden");
+  screen("game");
+  trackMyRoomState({ status: "playing", score: 0, correct: 0, qIndex: 1, totalQ: quiz.length, finished: false, elapsedMs: 0 });
+  renderQuestion(); renderLiveRoomBoard();
+}
+$("createRoomBtn").onclick = createPrivateRoom;
+$("joinRoomBtn").onclick = joinPrivateRoom;
+$("joinRoomCode").addEventListener("keydown", e => { if (e.key === "Enter") joinPrivateRoom(); });
+$("leaveRoomBtn").onclick = () => leaveRoom(true);
+$("copyRoomCodeBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(roomCode); $("copyRoomCodeBtn").textContent = "✓ تم نسخ الكود"; setTimeout(() => { $("copyRoomCodeBtn").textContent = "📋 نسخ الكود"; }, 1800); }
+  catch { alert("كود الغرفة: " + roomCode); }
+};
+$("copyInviteBtn").onclick = async () => {
+  const url = `${location.href.split("?")[0]}?room=${roomCode}`;
+  try { await navigator.clipboard.writeText(url); $("copyInviteBtn").textContent = "✓ تم نسخ الرابط"; setTimeout(() => { $("copyInviteBtn").textContent = "🔗 نسخ رابط الدعوة"; }, 1800); }
+  catch { alert("رابط الدعوة: " + url); }
+};
+async function syncHostSettings() {
+  if (!isHost || !roomChannel) return;
+  updateRoomHostSelects();
+  roomSettings = { chapters: $("roomChaptersSelect").value, count: Number($("roomQCount").value) || 10, seconds: Number($("roomQTime").value) || 60 };
+  await trackMyRoomState({ status: "waiting", totalQ: roomSettings.count });
+  await roomChannel.send({ type: "broadcast", event: "room_settings", payload: roomSettings });
+}
+$("roomChaptersSelect").onchange = syncHostSettings; $("roomQCount").onchange = syncHostSettings; $("roomQTime").onchange = syncHostSettings;
+$("startRoomMatchBtn").onclick = async () => {
+  if (!isHost || !roomChannel) return;
+  updateRoomHostSelects();
+  const chaptersArr = parseChaptersStr($("roomChaptersSelect").value), count = Number($("roomQCount").value) || 10, sec = Number($("roomQTime").value) || 60;
+  roomSettings = { chapters: $("roomChaptersSelect").value, count, seconds: sec };
+  const sharedQuiz = buildQuizFromChapters(chaptersArr, count);
+  await roomChannel.send({ type: "broadcast", event: "start_match", payload: { quiz: sharedQuiz, seconds: sec } });
+  launchRoomMatch(sharedQuiz, sec);
+};
+$("rematchRoomBtn").onclick = async () => {
+  if (!isHost || !roomChannel) return;
+  finishedBroadcastMap = {}; score = 0; correct = 0; index = 0; myElapsedMs = 0;
+  await trackMyRoomState({ status: "waiting", score: 0, correct: 0, qIndex: 0, finished: false, elapsedMs: 0 });
+  await roomChannel.send({ type: "broadcast", event: "return_to_lobby", payload: {} });
+  openLobbyScreen();
+};
+
+// لوحة المتصدرين
+async function api(path, options = {}, useUserToken = false) {
+  const token = useUserToken && session?.access_token ? session.access_token : SUPABASE_KEY;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, ...(options.headers || {}) } });
+  if (!r.ok) { let t = ""; try { t = await r.text(); } catch {} throw new Error(`HTTP ${r.status} ${t.slice(0, 120)}`); }
+  return r.status === 204 ? null : r.json();
+}
+function getLocalBoard() { try { return JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || "[]"); } catch { return []; } }
+function saveLocalBoard(entry) {
+  const rows = getLocalBoard(); rows.push(entry);
+  rows.sort((a, b) => b.score - a.score || b.correct_answers - a.correct_answers || a.created_at.localeCompare(b.created_at));
+  localStorage.setItem(STORAGE_BOARD_KEY, JSON.stringify(rows.slice(0, 50)));
+}
+function getLeaderboardIdentifier() { return playerUsername ? `@${playerUsername}` : playerName; }
+function drawBoard(rows, listId, statusId, modeLabel) {
+  const list = $(listId), status = $(statusId); list.innerHTML = "";
+  if (!rows.length) { status.textContent = "لا توجد نتائج بعد. كن أول المتصدرين!"; list.innerHTML = '<div class="leader-empty">ابدأ التحدي وسجّل نتيجتك لتظهر هنا.</div>'; return; }
+  status.textContent = modeLabel ? `${modeLabel} · أفضل ${rows.length} نتيجة` : `أفضل ${rows.length} لاعباً`;
+  const myId = getLeaderboardIdentifier();
+  rows.forEach((r, i) => {
+    const el = document.createElement("div"); el.className = "leader-row" + (myId && r.player_name === myId ? " me" : "");
+    const rank = document.createElement("div"); rank.className = "leader-rank"; rank.textContent = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+    const info = document.createElement("div");
+    const n = document.createElement("div"); n.className = "leader-name"; n.textContent = r.player_name;
+    const totalQ = r.total_questions || 30, pct = r.percentage ?? Math.round((r.correct_answers / totalQ) * 100);
+    const d = document.createElement("div"); d.className = "leader-detail"; d.textContent = `${r.correct_answers} / ${totalQ} صح · ${pct}%`;
+    info.append(n, d);
+    const sc = document.createElement("div"); sc.className = "leader-score"; sc.textContent = `${r.score} نقطة`;
+    el.append(rank, info, sc); list.append(el);
+  });
+}
+async function loadBoard() {
+  try {
+    const rows = await api("leaderboard?select=player_name,score,correct_answers,total_questions,percentage,created_at&order=score.desc,correct_answers.desc,created_at.asc&limit=50");
+    drawBoard(rows, "leaderList", "leaderStatus", "اللوحة المباشرة");
+    drawBoard(rows, "resultLeaderList", "resultLeaderStatus", "اللوحة المباشرة");
+  } catch {
+    const localRows = getLocalBoard();
+    drawBoard(localRows, "leaderList", "leaderStatus", "النتائج المحفوظة على جهازك");
+    drawBoard(localRows, "resultLeaderList", "resultLeaderStatus", "النتائج المحفوظة على جهازك");
+  }
+}
+async function saveScore() {
+  const el = $("saveStatus");
+  if (isRoomMode) { el.className = "save-status warn"; el.textContent = "مباراة غرفة خاصة — تُعرض النتائج في ترتيب الغرفة أدناه ولا تُحتسب باللوحة الفردية."; return; }
+  if (isPracticeMode) { el.className = "save-status warn"; el.textContent = "هذا اختبار مراجعة للأخطاء فقط — لا يُحسب ضمن لوحة المتصدرين الرسمية."; return; }
+  if (isAiQuizMode) { el.className = "save-status warn"; el.textContent = "اختبار للتدريب فقط ولا يُحتسب باللوحة الرسمية."; return; }
+  const boardName = getLeaderboardIdentifier(), totalQ = quiz.length;
+  const entry = { player_name: boardName, score, correct_answers: correct, total_questions: totalQ, percentage: Math.round((correct / totalQ) * 100), created_at: new Date().toISOString() };
+  saveLocalBoard(entry); el.className = "save-status"; el.textContent = "جارٍ حفظ نتيجتك...";
+  const payload = { player_name: boardName, score, correct_answers: correct, total_questions: totalQ };
+  try {
+    try { await api("leaderboard_entries", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) }, true); }
+    catch { await api("leaderboard_entries", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) }, false); }
+    el.className = "save-status success"; el.textContent = "تم حفظ نتيجتك في لوحة المتصدرين بنجاح!";
+  } catch {
+    el.className = "save-status warn"; el.textContent = "تم حفظ نتيجتك على جهازك بنجاح (تعذّر الوصول للوحة السحابية حالياً).";
+  }
+  await loadBoard();
+}
+
+// إدارة الشاشات واللعب
+function screen(name) {
+  if (name !== "auth" && !currentUser) name = "auth";
+  currentScreen = name;
+  ["auth", "setupUsername", "home", "lobby", "game", "result"].forEach(id => $(id).classList.toggle("hidden", id !== name));
+  $("userNav").classList.toggle("hidden", !currentUser);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function prepareQuestion(item) {
+  const indexed = item.a.map((text, idx) => ({ text, isCorrect: idx === item.c })), mixed = shuffle(indexed);
+  return { ch: item.ch || "الفصل الأول · الخلية", q: item.q, a: mixed.map(x => x.text), c: mixed.findIndex(x => x.isCorrect), e: item.e, raw: item };
+}
+async function startGame(customQuestions = null, asAiQuiz = false) {
+  if (!currentUser) { screen("auth"); return; }
+  await leaveRoom(false);
+  isRoomMode = false; questionTimeLimit = 60;
+  if (!customQuestions) {
+    isPracticeMode = false; isAiQuizMode = false;
+    quiz = buildQuizFromChapters(selectedChapters);
+  } else if (asAiQuiz) {
+    isPracticeMode = false; isAiQuizMode = true;
+    quiz = shuffle(customQuestions).map(prepareQuestion);
+  } else {
+    isPracticeMode = true; isAiQuizMode = false;
+    quiz = shuffle(customQuestions).map(prepareQuestion);
+  }
+  clearInterval(timerId);
+  index = 0; score = 0; correct = 0; streak = 0; bestStreak = 0; wrongItems = [];
+  $("practiceBadge").classList.toggle("hidden", !isPracticeMode);
+  
+  $("multiBadge").classList.add("hidden"); $("roomLiveBoard").classList.add("hidden"); $("pause").classList.remove("hidden");
+  screen("game"); renderQuestion();
+}
+function formatClock(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function renderQuestion() {
+  locked = false; paused = false; seconds = questionTimeLimit; lastAnsweredContext = null;
+  $("questionStage").classList.remove("is-paused");
+  $("points").textContent = score; $("right").textContent = correct; $("streak").textContent = streak;
+  $("progressText").textContent = `${index + 1} / ${quiz.length}`;
+  $("progress").style.width = `${(index / quiz.length) * 100}%`;
+  $("questionChapter").textContent = quiz[index].ch || "الأحياء";
+  $("question").textContent = quiz[index].q;
+  $("timer").textContent = formatClock(seconds); $("clock").classList.remove("urgent");
+  const fb = $("feedback"); fb.className = "feedback"; fb.textContent = "";
+  
+  $("next").disabled = true; $("next").textContent = index === quiz.length - 1 ? "عرض النتيجة" : "السؤال التالي ←";
+  $("pause").disabled = false; $("pause").textContent = "إيقاف مؤقت";
+  const ansBox = $("answers"); ansBox.innerHTML = "";
+  quiz[index].a.forEach((answer, i) => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "answer";
+    const letter = document.createElement("span"); letter.className = "letter"; letter.textContent = ["أ", "ب", "ج", "د"][i];
+    const label = document.createElement("span"); label.textContent = answer;
+    btn.append(letter, label); btn.onclick = () => choose(i); ansBox.appendChild(btn);
+  });
+  runClock();
+}
+function runClock() {
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    if (paused || locked) return;
+    seconds--; $("timer").textContent = formatClock(seconds);
+    if (seconds <= 10) $("clock").classList.add("urgent");
+    if (seconds <= 0) { clearInterval(timerId); choose(-1); }
+  }, 1000);
+}
+function choose(selected) {
+  if (locked || paused) return;
+  locked = true; clearInterval(timerId);
+  const q = quiz[index], isCorrect = selected === q.c;
+  const chosenText = selected === -1 ? "انتهى الوقت دون إجابة" : q.a[selected];
+  if (isCorrect) { score += 10; correct++; streak++; if (streak > bestStreak) bestStreak = streak; playTone("good"); }
+  else { streak = 0; wrongItems.push({ q: q.q, chosen: chosenText, correctAnswer: q.a[q.c], explanation: q.e, raw: q.raw }); playTone("bad"); }
+  lastAnsweredContext = { q: q.q, chosen: chosenText, correctAnswer: q.a[q.c], e: q.e };
+  document.querySelectorAll(".answer").forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.c) btn.classList.add("correct"); else if (i === selected) btn.classList.add("wrong");
+  });
+  const fb = $("feedback"); fb.className = "feedback show " + (isCorrect ? "good" : "bad"); fb.innerHTML = "";
+  const b = document.createElement("b"); b.textContent = selected === -1 ? "⏱️ انتهى الوقت!" : isCorrect ? "إجابة صحيحة! ممتاز 👏" : "إجابة غير صحيحة";
+  const rightDiv = document.createElement("div"); rightDiv.textContent = `الجواب الصحيح: ${q.a[q.c]}`;
+  const expDiv = document.createElement("div"); expDiv.className = "explain"; expDiv.textContent = q.e;
+  fb.append(b, rightDiv, expDiv);
+  
+  $("points").textContent = score; $("right").textContent = correct; $("streak").textContent = streak;
+  $("progress").style.width = `${((index + 1) / quiz.length) * 100}%`;
+  $("next").disabled = false; $("pause").disabled = true;
+  if (isRoomMode) {
+    myElapsedMs = Date.now() - matchStartTime;
+    trackMyRoomState({ status: "playing", score, correct, qIndex: index + 1, totalQ: quiz.length, elapsedMs: myElapsedMs, finished: false });
+  }
+}
+function nextQuestion() {
+  if (!locked) return;
+  if (index < quiz.length - 1) {
+    index++;
+    if (isRoomMode) trackMyRoomState({ status: "playing", score, correct, qIndex: index + 1, totalQ: quiz.length, elapsedMs: Date.now() - matchStartTime, finished: false });
+    renderQuestion();
+  } else finishGame();
+}
+function togglePause() {
+  if (locked || isRoomMode) return;
+  paused = !paused; $("questionStage").classList.toggle("is-paused", paused);
+  $("pause").textContent = paused ? "استئناف" : "إيقاف مؤقت";
+  $("timer").textContent = paused ? "متوقف" : formatClock(seconds);
+}
+async function finishGame() {
+  clearInterval(timerId); screen("result"); playTone("win");
+  const total = quiz.length * 10, pct = Math.round((correct / quiz.length) * 100), isHalfOrMore = score >= total / 2;
+  $("resultEyebrow").textContent = isRoomMode ? "انتهت مباراة الغرفة" : isAiQuizMode ? "انتهى الاختبار" : isPracticeMode ? "انتهت مراجعة الأخطاء" : "انتهى التحدّي";
+  $("resultIcon").textContent = isHalfOrMore ? "🏆" : "📖";
+  $("finalScore").textContent = `${score} / ${total}`;
+  $("finalCorrect").textContent = correct; $("finalWrong").textContent = quiz.length - correct;
+  $("finalPercent").textContent = pct + "%"; $("finalStreak").textContent = bestStreak;
+  $("resultTitle").textContent = isHalfOrMore ? "عاشت ايدك" : "كوم اقرة احسن";
+  $("resultText").textContent = isHalfOrMore ? `أكملت ${quiz.length} سؤالاً بنسبة نجاح ${pct}% — استمر بهذا المستوى الرائع!` : `أكملت ${quiz.length} سؤالاً بنسبة نجاح ${pct}% — راجع المادة وحاول مرة ثانية!`;
+  $("roomResultBox").classList.toggle("hidden", !isRoomMode);
+  $("globalLeaderboardSection").classList.toggle("hidden", isRoomMode);
+  $("rematchRoomBtn").classList.toggle("hidden", !(isRoomMode && isHost));
+  $("playAgain").classList.toggle("hidden", isRoomMode);
+  if (isRoomMode && roomChannel) {
+    myElapsedMs = Date.now() - matchStartTime;
+    const finalPayload = { instanceId: myInstanceId, userId: currentUser?.id || "", name: playerName, username: playerUsername, isHost, status: "finished", score, correct, qIndex: quiz.length, totalQ: quiz.length, elapsedMs: myElapsedMs, finished: true };
+    finishedBroadcastMap[myInstanceId] = finalPayload;
+    await trackMyRoomState(finalPayload);
+    await roomChannel.send({ type: "broadcast", event: "player_finished", payload: finalPayload });
+    renderRoomResults();
+  }
+  const reviewBox = $("reviewBox"), reviewList = $("reviewList"), retryBtn = $("retryWrong");
+  reviewList.innerHTML = "";
+  
+  if (wrongItems.length > 0) {
+    reviewBox.classList.remove("hidden"); retryBtn.classList.toggle("hidden", isRoomMode);
+    $("reviewCount").textContent = `${wrongItems.length} سؤال`;
+    wrongItems.forEach((item, idx) => {
+      const card = document.createElement("div"); card.className = "review-item";
+      const qEl = document.createElement("div"); qEl.className = "review-q"; qEl.textContent = `${idx + 1}. ${item.q}`;
+      const yEl = document.createElement("div"); yEl.className = "review-yours"; yEl.textContent = `إجابتك: ${item.chosen}`;
+      const rEl = document.createElement("div"); rEl.className = "review-right"; rEl.textContent = `الجواب الصحيح: ${item.correctAnswer}`;
+      const eEl = document.createElement("div"); eEl.className = "review-exp"; eEl.textContent = item.explanation;
+      card.append(qEl, yEl, rEl, eEl); reviewList.appendChild(card);
+    });
+  } else { reviewBox.classList.add("hidden"); retryBtn.classList.add("hidden"); }
+  await saveScore();
+}
+
+$("start").onclick = () => startGame();
+$("refreshBoard").onclick = loadBoard;
+$("next").onclick = nextQuestion;
+$("pause").onclick = togglePause;
+$("resumeOverlayBtn").onclick = togglePause;
+$("playAgain").onclick = () => startGame();
+$("retryWrong").onclick = () => startGame(wrongItems.map(x => x.raw));
+$("again").onclick = async () => { clearInterval(timerId); await leaveRoom(true); };
+document.addEventListener("keydown", e => {
+  if ($("game").classList.contains("hidden")) return;
+  if (e.key === "Enter" && locked && !$("next").disabled) nextQuestion();
+});
+
+restoreSession();
+</script>
+</body>
+</html>
